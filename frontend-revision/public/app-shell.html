@@ -1,0 +1,1826 @@
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 ring-1 ring-white/30">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/>
+            <path d="M1 21h22"/>
+            <path d="M9 7h1"/>
+            <path d="M9 11h1"/>
+            <path d="M14 7h1"/>
+            <path d="M14 11h1"/>
+            <path d="M9 15h6v6H9z"/>
+          </svg>
+        </div>
+        <span class="brand-text">Facilities &amp; Administration Management</span>
+      </div>
+      <p class="login-subtitle">Sign in to continue to the F&amp;A Management Workspace.</p>
+
+      <div class="login-role-tabs">
+        <button type="button" class="login-role-tab active" data-login-role="admin">Admin</button>
+        <button type="button" class="login-role-tab" data-login-role="hr">HR</button>
+        <button type="button" class="login-role-tab" data-login-role="maintenance_staff">Maintenance Staff</button>
+      </div>
+
+      <form id="loginForm" class="core-form">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Optional in preview mode" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Optional in preview mode" autocomplete="current-password">
+        </div>
+        <p class="login-error" id="loginError" style="display:none;"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Enter Preview</button>
+      </form>
+      <p class="login-hint" id="loginHint">Frontend preview mode: choose a role to inspect its interface. No demo account or password is stored in the frontend.</p>
+    </div>
+  </div>
+
+  <!-- APP SHELL (SIDEBAR + MAIN) -->
+  <div id="appShell" class="app-shell">
+
+  <!-- SIDEBAR CONTAINER -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon flex-shrink-0 w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 ring-1 ring-white/30">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/>
+          <path d="M1 21h22"/>
+          <path d="M9 7h1"/>
+          <path d="M9 11h1"/>
+          <path d="M14 7h1"/>
+          <path d="M14 11h1"/>
+          <path d="M9 15h6v6H9z"/>
+        </svg>
+      </div>
+      <span class="brand-text">Facilities &amp; Administration Management</span>
+    </div>
+
+    <nav class="sidebar-menu">
+      <!-- COMMON -->
+      <button class="menu-item active" data-target="home" data-role="admin hr maintenance_staff">
+        <span class="lbl">Dashboard Home</span>
+      </button>
+
+      <!-- SHARED: ADMIN + HR + MAINTENANCE STAFF -->
+      <div class="menu-section-label" data-role="admin hr maintenance_staff">Operations</div>
+
+      <div class="menu-dropdown" data-role="admin hr">
+        <button class="menu-item dropdown-toggle" data-target="reservation">
+          <span class="dropdown-label"><span class="lbl">Facility Reservation</span></span>
+          <span class="dropdown-arrow lbl">▾</span>
+        </button>
+        <div class="menu-submenu" id="submenu-reservation">
+          <button class="submenu-item" data-target="reservation" data-subtab="res-list">Facility List</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-calendar">Reservation Calendar</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-new" data-role="hr">New Reservation</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-bookings">Bookings</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-availability">Availability</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-facilities" data-role="admin hr">Manage Facilities</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-maintenance">Maintenance</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-joborders" data-role="admin hr">Job Orders</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-history">History</button>
+        </div>
+      </div>
+
+      <!-- MAINTENANCE STAFF ONLY: standalone Job Orders entry point. The
+           full Facility Reservation module (dropdown above) is admin/hr
+           only now, but maintenance staff still needs Job Orders — it's
+           the same res-joborders subtab/data as admin & HR use (see
+           FacilityReservationModule.jsx), just surfaced directly instead
+           of nested under a module maintenance staff can no longer see. -->
+      <button class="menu-item" data-target="reservation" data-subtab="res-joborders" data-role="maintenance_staff">
+        <span class="lbl">Job Orders</span>
+      </button>
+
+      <div class="menu-dropdown" data-role="admin hr">
+        <button class="menu-item dropdown-toggle" data-target="visitor">
+          <span class="dropdown-label"><span class="lbl">Visitor Management</span></span>
+          <span class="dropdown-arrow lbl">▾</span>
+        </button>
+        <div class="menu-submenu" id="submenu-visitor">
+          <button class="submenu-item" data-target="visitor" data-subtab="vis-registration" data-role="hr">Visitor Registration</button>
+          <button class="submenu-item" data-target="visitor" data-subtab="vis-list">Visitor List</button>
+        </div>
+      </div>
+
+      <!-- ADMIN ONLY -->
+      <div class="menu-section-label" data-role="admin">Admin</div>
+      <button class="menu-item" data-target="document" data-role="admin">
+        <span class="lbl">Document Management</span>
+      </button>
+
+      <div class="menu-dropdown" data-role="admin hr">
+        <button class="menu-item dropdown-toggle" data-target="contract">
+          <span class="dropdown-label"><span class="lbl">Contract Management</span></span>
+          <span class="dropdown-arrow lbl">▾</span>
+        </button>
+        <div class="menu-submenu" id="submenu-contract">
+          <button class="submenu-item" data-target="contract" data-subtab="contract-list">Contract List</button>
+          <button class="submenu-item" data-target="contract" data-subtab="contract-renewals">Renewals</button>
+        </div>
+      </div>
+
+      <div class="menu-dropdown" data-role="admin">
+        <button class="menu-item dropdown-toggle" data-target="legal">
+          <span class="dropdown-label"><span class="lbl">Legal Management</span></span>
+          <span class="dropdown-arrow lbl">▾</span>
+        </button>
+        <div class="menu-submenu" id="submenu-legal">
+          <button class="submenu-item" data-target="legal" data-subtab="legal-documents">Legal Documents</button>
+          <button class="submenu-item" data-target="legal" data-subtab="legal-permits">Permits &amp; Licenses</button>
+          <button class="submenu-item" data-target="legal" data-subtab="legal-compliance">Compliance Management</button>
+          <button class="submenu-item" data-target="legal" data-subtab="legal-cases">Legal Cases</button>
+          <button class="submenu-item" data-target="legal" data-subtab="legal-policies">Policies</button>
+        </div>
+      </div>
+
+      <button class="menu-item" data-target="compliance" data-role="admin">
+        <span class="lbl">Records &amp; Compliance</span>
+      </button>
+
+      <!-- REPORTS (CONSOLIDATED) -->
+      <div class="menu-section-label" data-role="admin hr">Reports</div>
+      <div class="menu-dropdown" data-role="admin hr">
+        <button class="menu-item dropdown-toggle" data-target="reports">
+          <span class="dropdown-label"><span class="lbl">Reports</span></span>
+          <span class="dropdown-arrow lbl">▾</span>
+        </button>
+        <div class="menu-submenu" id="submenu-reports">
+          <button class="submenu-item" data-target="reports" data-subtab="reports-visitor" data-role="admin hr">Visitor Reports</button>
+          <button class="submenu-item" data-target="reports" data-subtab="reports-contract" data-role="admin hr">Contract Reports</button>
+          <button class="submenu-item" data-target="reports" data-subtab="reports-legal" data-role="admin">Legal Reports</button>
+          <button class="submenu-item" data-target="reports" data-subtab="reports-document" data-role="admin">Document Reports</button>
+          <button class="submenu-item" data-target="reports" data-subtab="reports-facility" data-role="admin hr">Facility Reports</button>
+        </div>
+      </div>
+
+      <!-- HR ONLY -->
+      <div class="menu-section-label" data-role="hr">Human Resources</div>
+      <button class="menu-item" data-target="hr-document" data-role="hr">
+        <span class="lbl">Document Management</span>
+      </button>
+
+      <!-- COMMON -->
+      <div class="menu-section-label" data-role="admin hr maintenance_staff">Account</div>
+      <button class="menu-item" data-target="profile" data-role="admin hr maintenance_staff">
+        <span class="lbl">User Profile</span>
+      </button>
+      <button class="menu-item" id="logoutBtn" data-role="admin hr maintenance_staff">
+        <span class="lbl">Log Out</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- MAIN APP STRUCTURE -->
+  <div class="main-wrapper">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <button class="toggle-sidebar-btn" id="sidebarToggle">☰</button>
+        <div class="search-box">
+          <input type="text" placeholder="Search parameters, files, or entries...">
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="notifications-bell" id="notificationsBell">
+          <span class="bell-badge"></span>
+        </div>
+        <div class="user-trigger">
+          <div class="avatar-circle" id="navAvatar">AD</div>
+          <span class="user-meta-name" id="navUserName">Admin Workspace</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NOTIFICATIONS MODAL -->
+    <div class="modal-overlay" id="notificationsModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2>Notifications</h2>
+          <button class="modal-close" id="notificationsModalClose">✕</button>
+        </div>
+        <div class="modal-body">
+          <ul class="timeline-list" id="notificationsList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEWS MOUNT POINT -->
+    <main class="content-viewport">
+
+      <!-- 1. DASHBOARD HOME VIEW -->
+      <section id="page-home" class="page-view active-view">
+        <div class="page-header">
+          <h1 id="home-title">Dashboard Overview</h1>
+          <p id="home-subtitle">Real-time ecosystem activity indexes.</p>
+        </div>
+
+        <div class="kpi-grid" id="home-kpi-admin" data-role="admin">
+          <div class="kpi-card">
+            <div class="kpi-title">Total Reservations</div>
+            <div class="kpi-value" id="stat-total-res">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Pending Requests</div>
+            <div class="kpi-value warning" id="stat-pending-res">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Documents Stored</div>
+            <div class="kpi-value" id="stat-docs">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Active Contracts</div>
+            <div class="kpi-value" id="stat-contracts">0</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="home-kpi-hr" data-role="hr">
+          <div class="kpi-card">
+            <div class="kpi-title">Pending HR Approvals</div>
+            <div class="kpi-value warning" id="stat-hr-pending">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Approved This Cycle</div>
+            <div class="kpi-value positive" id="stat-hr-approved">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Visitors Checked-In</div>
+            <div class="kpi-value" id="stat-hr-visitors">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">HR Documents Stored</div>
+            <div class="kpi-value" id="stat-hr-docs">0</div>
+          </div>
+        </div>
+
+        <!-- OVERVIEW TRENDS (compact row, pinned above the module tabs) -->
+        <div class="dashboard-overview-row" data-role="admin hr">
+          <div class="line-chart-card">
+            <div class="line-chart-card-title">Monthly Activity Trend</div>
+            <div class="line-chart-legend" id="line-chart-overview-legend"></div>
+            <div class="line-chart-svg-wrap">
+              <svg class="line-chart-svg" id="line-chart-overview" viewBox="0 0 560 220" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+          <div class="histogram-card">
+            <div class="histogram-card-title">Visitor Type Distribution</div>
+            <svg class="histogram-svg" id="histogram-overview" viewBox="0 0 560 220" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <!-- MODULE SNAPSHOT TABS
+             Keeps Home to a single screen: only the KPI/chart/list snapshot
+             for the selected module is shown at a time, instead of every
+             module's snapshot being stacked one after another. All modules'
+             summarized data still lives on this page — one tab away. -->
+        <div class="module-tabs" id="home-module-tabs">
+          <button type="button" class="module-tab active" data-module="reservation" data-role="admin hr">Facility Reservation</button>
+          <button type="button" class="module-tab" data-module="visitor" data-role="admin hr">Visitor Management</button>
+          <button type="button" class="module-tab" data-module="contract" data-role="admin hr">Contract Management</button>
+          <button type="button" class="module-tab" data-module="legal" data-role="admin">Legal Management</button>
+          <button type="button" class="module-tab" data-module="documents" data-role="admin">Document Management</button>
+          <button type="button" class="module-tab" data-module="documents-hr" data-role="hr">HR Document Section</button>
+          <button type="button" class="module-tab" data-module="compliance" data-role="admin">Records &amp; Compliance</button>
+        </div>
+
+        <!-- FACILITY RESERVATION SNAPSHOT -->
+        <div class="module-panel active" data-module-panel="reservation" data-role="admin hr">
+          <h2 class="section-subheading">Facility Reservation</h2>
+          <div class="kpi-grid" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Available Facilities</div>
+              <div class="kpi-value positive" id="res-stat-available">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Reservations Today</div>
+              <div class="kpi-value" id="res-stat-today">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Pending Requests</div>
+              <div class="kpi-value warning" id="res-stat-pending">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Occupied Facilities</div>
+              <div class="kpi-value" id="res-stat-occupied">0</div>
+            </div>
+          </div>
+          <div class="analytics-row">
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-reservations" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-reservations-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-reservations-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">Facility Status Breakdown</div>
+              <div class="bar-chart-list" id="bar-reservations"></div>
+            </div>
+          </div>
+          <div class="card-panel">
+            <h2>Today's Reservations</h2>
+            <ul class="activity-list" id="res-today-list"></ul>
+          </div>
+        </div>
+
+        <!-- VISITOR MANAGEMENT SNAPSHOT -->
+        <div class="module-panel" data-module-panel="visitor" data-role="admin hr">
+          <h2 class="section-subheading">Visitor Management</h2>
+          <div class="kpi-grid" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Today's Visitors</div>
+              <div class="kpi-value" id="vis-stat-today">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Currently Inside</div>
+              <div class="kpi-value positive" id="vis-stat-inside">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Checked Out</div>
+              <div class="kpi-value" id="vis-stat-checkedout">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Expected Visitors</div>
+              <div class="kpi-value warning" id="vis-stat-expected">0</div>
+            </div>
+          </div>
+          <div class="analytics-row">
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-visitors" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-visitors-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-visitors-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">Visitor Status Breakdown</div>
+              <div class="bar-chart-list" id="bar-visitors"></div>
+            </div>
+          </div>
+          <div class="split-layout">
+            <div class="card-panel">
+              <h2>Recent Visitors</h2>
+              <ul class="activity-list" id="vis-recent-list"></ul>
+            </div>
+            <div class="card-panel">
+              <h2>Upcoming Visitors</h2>
+              <ul class="expiration-list" id="vis-upcoming-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTRACT MANAGEMENT SNAPSHOT -->
+        <div class="module-panel" data-module-panel="contract" data-role="admin hr">
+          <h2 class="section-subheading">Contract Management</h2>
+          <div class="kpi-grid" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Total Contracts</div>
+              <div class="kpi-value" id="contract-stat-total">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Active Contracts</div>
+              <div class="kpi-value positive" id="contract-stat-active">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Expiring This Month</div>
+              <div class="kpi-value warning" id="contract-stat-expiring">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Pending Approval</div>
+              <div class="kpi-value warning" id="contract-stat-pending">0</div>
+            </div>
+          </div>
+          <div class="analytics-row">
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-contracts" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-contracts-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-contracts-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">Contract Status Breakdown</div>
+              <div class="bar-chart-list" id="bar-contracts"></div>
+            </div>
+          </div>
+          <div class="card-panel">
+            <h2>Recent Contracts</h2>
+            <ul class="activity-list" id="contract-recent-list"></ul>
+          </div>
+        </div>
+
+        <!-- LEGAL MANAGEMENT SNAPSHOT -->
+        <div class="module-panel" data-module-panel="legal" data-role="admin">
+          <h2 class="section-subheading">Legal Management</h2>
+          <div class="kpi-grid" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Total Legal Documents</div>
+              <div class="kpi-value" id="legal-stat-docs">124</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Expiring Permits</div>
+              <div class="kpi-value warning" id="legal-stat-permits">3</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Active Legal Cases</div>
+              <div class="kpi-value" id="legal-stat-cases">1</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Contracts for Review</div>
+              <div class="kpi-value warning" id="legal-stat-review">5</div>
+            </div>
+          </div>
+          <div class="analytics-row">
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-legal-cases" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-legal-cases-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-legal-cases-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">Legal Cases Breakdown</div>
+              <div class="bar-chart-list" id="bar-legal-cases"></div>
+            </div>
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-permits" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-permits-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-permits-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">Permits &amp; Licenses Breakdown</div>
+              <div class="bar-chart-list" id="bar-permits"></div>
+            </div>
+          </div>
+          <div class="split-layout">
+            <div class="card-panel">
+              <h2>Recent Activities</h2>
+              <ul class="activity-list" id="legal-activity-list"></ul>
+            </div>
+            <div class="card-panel">
+              <h2>Upcoming Expirations</h2>
+              <ul class="expiration-list" id="legal-expiration-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCUMENT MANAGEMENT SNAPSHOT (admin) -->
+        <div class="module-panel" data-module-panel="documents" data-role="admin">
+          <h2 class="section-subheading">Document Management</h2>
+          <div class="kpi-grid" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Total Documents</div>
+              <div class="kpi-value" id="doc-stat-total">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Document Types in Use</div>
+              <div class="kpi-value" id="doc-stat-categories">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Added This Month</div>
+              <div class="kpi-value positive" id="doc-stat-month">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Latest Update</div>
+              <div class="kpi-value" style="font-size: 20px;" id="doc-stat-latest">—</div>
+            </div>
+          </div>
+          <div class="analytics-row">
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-documents" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-documents-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-documents-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">Documents by Type</div>
+              <div class="bar-chart-list" id="bar-documents"></div>
+            </div>
+          </div>
+          <div class="card-panel">
+            <h2>Recently Indexed Documents</h2>
+            <ul class="activity-list" id="doc-recent-list"></ul>
+          </div>
+        </div>
+
+        <!-- HR DOCUMENT SECTION SNAPSHOT (hr) -->
+        <div class="module-panel" data-module-panel="documents-hr" data-role="hr">
+          <h2 class="section-subheading">HR Document Section</h2>
+          <div class="kpi-grid" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Total HR Documents</div>
+              <div class="kpi-value" id="dochr-stat-total">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Document Types in Use</div>
+              <div class="kpi-value" id="dochr-stat-categories">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Added This Month</div>
+              <div class="kpi-value positive" id="dochr-stat-month">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Latest Update</div>
+              <div class="kpi-value" style="font-size: 20px;" id="dochr-stat-latest">—</div>
+            </div>
+          </div>
+          <div class="analytics-row">
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-documents-hr" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-documents-hr-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-documents-hr-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">HR Documents by Type</div>
+              <div class="bar-chart-list" id="bar-documents-hr"></div>
+            </div>
+          </div>
+          <div class="card-panel">
+            <h2>Recently Indexed HR Documents</h2>
+            <ul class="activity-list" id="dochr-recent-list"></ul>
+          </div>
+        </div>
+
+        <!-- RECORDS & COMPLIANCE SNAPSHOT (admin) -->
+        <div class="module-panel" data-module-panel="compliance" data-role="admin">
+          <h2 class="section-subheading">Records &amp; Compliance</h2>
+          <div class="kpi-grid" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Records on File</div>
+              <div class="kpi-value" id="compliance-stat-records">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Open Complaints</div>
+              <div class="kpi-value warning" id="compliance-stat-complaints">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Employee Compliance Rate</div>
+              <div class="kpi-value positive" id="compliance-stat-rate">0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Active Audit Discrepancies</div>
+              <div class="kpi-value positive" id="compliance-home-flags">0 Flags</div>
+            </div>
+          </div>
+          <div class="analytics-row">
+            <div class="donut-card">
+              <div class="donut-card-body">
+                <div class="donut-chart-wrap">
+                  <svg class="donut-svg" id="donut-compliance-home" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center" id="donut-compliance-home-center"></div>
+                </div>
+                <ul class="donut-legend" id="donut-compliance-home-legend"></ul>
+              </div>
+            </div>
+            <div class="bar-chart-card">
+              <div class="bar-chart-card-title">Employee Compliance Breakdown</div>
+              <div class="bar-chart-list" id="bar-compliance-home"></div>
+            </div>
+          </div>
+          <div class="split-layout">
+            <div class="card-panel">
+              <h2>Recent Records on File</h2>
+              <ul class="activity-list" id="dashboard-records-list"></ul>
+            </div>
+            <div class="card-panel">
+              <h2>Recent Complaints</h2>
+              <ul class="activity-list" id="dashboard-complaints-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FACILITY RESERVATION VIEW (SHARED: ADMIN + HR, both can edit) -->
+      <section id="page-reservation" class="page-view">
+        <div class="page-header">
+          <h1>Facilities Reservation</h1>
+          <p>Book, track, and monitor structural asset utilization across the organization.</p>
+        </div>
+
+        <!-- FACILITY LIST -->
+        <div id="res-list" class="subtab-view active-subtab">
+          <div class="card-panel">
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="facilityListSearch" placeholder="Search facility name...">
+              </div>
+              <select id="facilityAvailabilityFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option>Available</option>
+                <option>Occupied</option>
+                <option>Maintenance</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Facility</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-facility-list"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-facility-list-pager"></div>
+          </div>
+        </div>
+
+        <!-- RESERVATION CALENDAR (SIMPLIFIED LIST VIEW) -->
+        <div id="res-calendar" class="subtab-view">
+          <div class="card-panel">
+            <h2>Reservation Calendar</h2>
+            <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 16px;">Upcoming approved and pending bookings, sorted by date and time.</p>
+            <div class="toolbar-row">
+              <select id="resCalendarStatusFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option value="Approved">Approved</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Day</th>
+                    <th>Facility</th>
+                    <th>Time Slot</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-res-calendar"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-res-calendar-pager"></div>
+          </div>
+        </div>
+
+        <!-- NEW RESERVATION -->
+        <div id="res-new" class="subtab-view" data-role="hr">
+          <div class="card-panel">
+            <h2 id="form-res-title">New Reservation</h2>
+            <form id="resForm" class="core-form">
+              <input type="hidden" id="resEditIndex" value="">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="resApplicant">Requested By</label>
+                  <input type="text" id="resApplicant" placeholder="e.g. Adrian" required>
+                </div>
+                <div class="form-group">
+                  <label for="resDepartment">Department</label>
+                  <input type="text" id="resDepartment" placeholder="e.g. HR Department" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="resFacility">Facility</label>
+                <select id="resFacility">
+                  
+                  
+                  
+                  
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="resDate">Reservation Date</label>
+                <input type="date" id="resDate" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="resTime">Start Time</label>
+                  <input type="time" id="resTime" required>
+                </div>
+                <div class="form-group">
+                  <label for="resEndTime">End Time</label>
+                  <input type="time" id="resEndTime" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="resParticipants">Expected Participants</label>
+                <input type="number" id="resParticipants" min="1" placeholder="e.g. 8">
+              </div>
+              <div class="form-group">
+                <label for="resPurpose">Purpose</label>
+                <textarea id="resPurpose" rows="3" placeholder="State purpose of reservation..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="resRemarks">Remarks</label>
+                <textarea id="resRemarks" rows="2" placeholder="Optional remarks..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" id="resSubmitBtn">Submit Reservation Request</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- BOOKINGS (SUBMITTED RESERVATIONS, EDITABLE BY ADMIN + HR) -->
+        <div id="res-bookings" class="subtab-view">
+          <div class="card-panel">
+            <h2>All Bookings</h2>
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="resBookingsSearch" placeholder="Search facility, requester, or purpose...">
+              </div>
+              <select id="resBookingsStatusFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option>Approved</option>
+                <option>Pending</option>
+                <option>Rejected</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Target Space</th>
+                    <th>Requested By</th>
+                    <th>Date/Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-reservations"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-reservations-pager"></div>
+          </div>
+        </div>
+
+        <!-- AVAILABILITY -->
+        <div id="res-availability" class="subtab-view">
+          <div class="card-panel">
+            <h2>Facility Status Board</h2>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Facility</th>
+                    <th>Availability</th>
+                    <th>Reserved By</th>
+                    <th>Date &amp; Time Slot</th>
+                    <th>Becomes Available</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-facility-availability"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-facility-availability-pager"></div>
+          </div>
+        </div>
+
+        <!-- MAINTENANCE SCHEDULE -->
+        <div id="res-maintenance" class="subtab-view">
+          <div class="card-panel">
+            <h2>Schedule Maintenance</h2>
+            <form id="maintenanceForm" class="core-form form-inline">
+              <div class="form-group" style="flex:1.5;">
+                <label for="maintFacility">Facility</label>
+                <select id="maintFacility">
+                  
+                  
+                  
+                  
+                </select>
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label for="maintDate">Maintenance Date</label>
+                <input type="date" id="maintDate" required>
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label for="maintStatus">Status</label>
+                <select id="maintStatus">
+                  <option>Scheduled</option>
+                  <option>Unavailable</option>
+                  <option>Completed</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Schedule</button>
+            </form>
+          </div>
+          <div class="card-panel">
+            <h2>Maintenance Schedule</h2>
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="maintenanceSearch" placeholder="Search facility...">
+              </div>
+              <select id="maintenanceStatusFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option>Scheduled</option>
+                <option>Unavailable</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Facility</th>
+                    <th>Maintenance Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-maintenance"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-maintenance-pager"></div>
+          </div>
+        </div>
+
+        <!-- RESERVATION HISTORY -->
+        <div id="res-history" class="subtab-view">
+          <div class="card-panel">
+            <h2>Reservation History</h2>
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="resHistorySearch" placeholder="Search facility, requester, or purpose...">
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Facility</th>
+                    <th>Reserved By</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-res-history"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-res-history-pager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. VISITOR MANAGEMENT VIEW (SHARED: ADMIN + HR, both can edit) -->
+      <section id="page-visitor" class="page-view">
+        <div class="page-header">
+          <h1>Visitor Management System (VMS)</h1>
+          <p>Register, sign-in, sign-out, and monitor outside personnel entries.</p>
+        </div>
+
+        <!-- VISITOR REGISTRATION -->
+        <div id="vis-registration" class="subtab-view active-subtab" data-role="hr">
+          <div class="card-panel">
+            <h2 id="form-visitor-title">Visitor Information</h2>
+            <form id="visitorForm" class="core-form">
+              <input type="hidden" id="vEditId" value="">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vFirstName">First Name</label>
+                  <input type="text" id="vFirstName" placeholder="First name..." required>
+                </div>
+                <div class="form-group">
+                  <label for="vLastName">Last Name</label>
+                  <input type="text" id="vLastName" placeholder="Last name..." required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vContact">Contact Number</label>
+                  <input type="text" id="vContact" placeholder="09XX-XXX-XXXX" required>
+                </div>
+                <div class="form-group">
+                  <label for="vEmail">Email</label>
+                  <input type="email" id="vEmail" placeholder="name@example.com">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vCompany">Company (optional)</label>
+                  <input type="text" id="vCompany" placeholder="Corporate affiliation...">
+                </div>
+                <div class="form-group">
+                  <label for="vType">Visitor Type</label>
+                  <select id="vType">
+                    <option>Applicant</option>
+                    <option>Client</option>
+                    <option>Supplier</option>
+                    <option>Government</option>
+                    <option>Guest</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="vPurpose">Purpose of Visit</label>
+                <input type="text" id="vPurpose" placeholder="e.g. Interview, Meeting, Inspection..." required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vEmployee">Employee to Visit</label>
+                  <input type="text" id="vEmployee" placeholder="Employee name...">
+                </div>
+                <div class="form-group">
+                  <label for="vDepartment">Department</label>
+                  <select id="vDepartment">
+                    <option value="">Select Department</option>
+                    <option>Administration</option>
+                    <option>Human Resources</option>
+                    <option>Finance</option>
+                    <option>IT / MIS</option>
+                    <option>Operations</option>
+                    <option>Legal</option>
+                    <option>Facilities &amp; Maintenance</option>
+                    <option>Procurement</option>
+                    <option>Marketing</option>
+                    <option>Sales</option>
+                    <option>Executive / Management</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vDate">Date</label>
+                  <input type="date" id="vDate" required>
+                </div>
+                <div class="form-group">
+                  <label for="vTime">Start Time</label>
+                  <input type="time" id="vTime" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="vEndTime">End Time (optional)</label>
+                <input type="time" id="vEndTime">
+              </div>
+              <div class="form-group">
+                <label for="vIdPresented">ID Presented</label>
+                <select id="vIdPresented">
+                  <option value="">Select ID Type</option>
+                  <option>Driver's License</option>
+                  <option>Passport</option>
+                  <option>Philippine National ID (PhilSys)</option>
+                  <option>UMID</option>
+                  <option>SSS ID</option>
+                  <option>PhilHealth ID</option>
+                  <option>Postal ID</option>
+                  <option>Voter's ID</option>
+                  <option>PRC ID</option>
+                  <option>Company ID</option>
+                  <option>Senior Citizen ID</option>
+                  <option>PWD ID</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" id="vSubmitBtn">Submit</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- VISITOR LIST -->
+        <div id="vis-list" class="subtab-view">
+          <div class="card-panel">
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="visitorListSearch" placeholder="Search visitor name...">
+              </div>
+              <select id="visitorTypeFilter" class="category-select">
+                <option value="">All Types</option>
+                <option>Applicant</option>
+                <option>Client</option>
+                <option>Supplier</option>
+                <option>Government</option>
+                <option>Guest</option>
+              </select>
+              <select id="visitorStatusFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option>Expected</option>
+                <option>Inside</option>
+                <option>Checked Out</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Visitor</th>
+                    <th>Type</th>
+                    <th>Purpose</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-visitors"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-visitors-pager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISITOR DETAILS MODAL -->
+      <div class="modal-overlay" id="visitorDetailsModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2>Visitor Profile</h2>
+            <button class="modal-close" id="visitorDetailsModalClose">✕</button>
+          </div>
+          <div class="modal-body">
+            <div style="display:flex; gap:16px; align-items:center; margin-bottom:16px;">
+              <div class="avatar-large" id="vdInitials" style="width:64px; height:64px; font-size:18px;">—</div>
+            </div>
+            <div class="doc-info-grid">
+              <div><span class="doc-info-label">Full Name</span><span id="vdName">—</span></div>
+              <div><span class="doc-info-label">Company</span><span id="vdCompany">—</span></div>
+              <div><span class="doc-info-label">Visitor Type</span><span id="vdType">—</span></div>
+              <div><span class="doc-info-label">Purpose</span><span id="vdPurpose">—</span></div>
+              <div><span class="doc-info-label">Employee to Visit</span><span id="vdEmployee">—</span></div>
+              <div><span class="doc-info-label">Contact Number</span><span id="vdContact">—</span></div>
+              <div><span class="doc-info-label">ID Presented</span><span id="vdId">—</span></div>
+              <div><span class="doc-info-label">Status</span><span id="vdStatus">—</span></div>
+              <div><span class="doc-info-label">Check In</span><span id="vdCheckIn">—</span></div>
+              <div><span class="doc-info-label">Check Out</span><span id="vdCheckOut">—</span></div>
+              <div style="grid-column: 1 / -1;"><span class="doc-info-label">Remarks</span><span id="vdRemarks">—</span></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="vdPrintPassBtn">Print Pass</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISITOR PASS MODAL -->
+      <div class="modal-overlay" id="visitorPassModal">
+        <div class="modal-box" style="max-width:360px;">
+          <div class="modal-header">
+            <h2>Visitor Pass</h2>
+            <button class="modal-close" id="visitorPassModalClose">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="visitor-pass-card" id="visitorPassCard">
+              <div class="pass-title">VISITOR PASS</div>
+              <div class="pass-qr">QR</div>
+              <div class="pass-id">ID: <span id="passVisitorId">—</span></div>
+              <div class="pass-name" id="passName">—</div>
+              <div class="pass-row"><span id="passType">—</span></div>
+              <div class="pass-row" id="passPurpose">—</div>
+              <div class="pass-row">To: <span id="passEmployee">—</span></div>
+              <div class="pass-row">Check-In: <span id="passCheckIn">—</span></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary">Print</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. DOCUMENT MANAGEMENT VIEW (ADMIN) -->
+      <section id="page-document" class="page-view">
+        <div class="page-header">
+          <h1>Document Management Hub (DMS)</h1>
+          <p>Index, archive, and retrieve facility operations telemetry records, organized by document type.</p>
+        </div>
+        <div class="card-panel" style="margin-bottom: 16px;">
+          <h2>Index New Asset Information File</h2>
+          <form id="docForm" class="core-form form-inline">
+            <div class="form-group" style="flex: 2;">
+              <label for="docName">Document Name</label>
+              <input type="text" id="docName" placeholder="Logical document namespace identity..." required>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="docCategory">Document Type</label>
+              <select id="docCategory">
+                <option>Facility Records</option>
+                <option>Administrative Files</option>
+                <option>Financial Documents</option>
+                <option>Operational Reports</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Commit File Meta Data</button>
+          </form>
+        </div>
+
+        <div class="card-panel" style="margin-bottom: 16px;">
+          <div class="toolbar-row" style="margin-bottom: 0;">
+            <div class="search-box" style="width:300px;">
+              <input type="text" id="docSearch" placeholder="Search documents by name...">
+            </div>
+            <select id="docCategoryFilter" class="category-select">
+              <option value="">All Document Types</option>
+              <option>Facility Records</option>
+              <option>Administrative Files</option>
+              <option>Financial Documents</option>
+              <option>Operational Reports</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="doc-sections-admin"></div>
+      </section>
+
+      <!-- 5b. DOCUMENT MANAGEMENT VIEW (HR - separate section/storage) -->
+      <section id="page-hr-document" class="page-view">
+        <div class="page-header">
+          <h1>HR Document Section</h1>
+          <p>Personnel and facility-request paperwork, kept separate from Admin's document store, organized by document type.</p>
+        </div>
+        <div class="card-panel" style="margin-bottom: 16px;">
+          <h2>Index New HR File</h2>
+          <form id="docFormHr" class="core-form form-inline">
+            <div class="form-group" style="flex: 2;">
+              <label for="docNameHr">Document Name</label>
+              <input type="text" id="docNameHr" placeholder="Logical document namespace identity..." required>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="docCategoryHr">Document Type</label>
+              <select id="docCategoryHr">
+                <option>Personnel Records</option>
+                <option>Recruitment Documents</option>
+                <option>Compliance Documents</option>
+                <option>Training Materials</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Commit File Meta Data</button>
+          </form>
+        </div>
+
+        <div class="card-panel" style="margin-bottom: 16px;">
+          <div class="toolbar-row" style="margin-bottom: 0;">
+            <div class="search-box" style="width:300px;">
+              <input type="text" id="docSearchHr" placeholder="Search documents by name...">
+            </div>
+            <select id="docCategoryFilterHr" class="category-select">
+              <option value="">All Document Types</option>
+              <option>Personnel Records</option>
+              <option>Recruitment Documents</option>
+              <option>Compliance Documents</option>
+              <option>Training Materials</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="doc-sections-hr"></div>
+      </section>
+
+      <!-- 6. CONTRACT MANAGEMENT VIEW (ADMIN - full CRUD) -->
+      <section id="page-contract" class="page-view">
+        <div class="page-header">
+          <h1>Contract Registry Systems (CMS)</h1>
+          <p>Formal service level documentation registry metrics.</p>
+        </div>
+
+        <!-- CONTRACT DASHBOARD -->
+        <!-- CONTRACT LIST -->
+        <div id="contract-list" class="subtab-view active-subtab">
+          <div class="card-panel">
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="contractSearch" placeholder="Search contract no., name, or party...">
+              </div>
+              <select id="contractTypeFilter" class="category-select">
+                <option value="">All Types</option>
+                <option>Client</option>
+                <option>Employee</option>
+                <option>Supplier</option>
+                <option>NDA</option>
+              </select>
+              <select id="contractStatusFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option>Draft</option>
+                <option>Pending Approval</option>
+                <option>Active</option>
+                <option>Expired</option>
+                <option>Terminated</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Contract No.</th>
+                    <th>Contract Name</th>
+                    <th>Type</th>
+                    <th>Client/Employee</th>
+                    <th>Status</th>
+                    <th>Expiration</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-contracts"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-contracts-pager"></div>
+          </div>
+        </div>
+
+        <!-- ADD / EDIT CONTRACT -->
+        <div id="contract-add" class="subtab-view">
+          <div class="card-panel">
+            <h2 id="form-contract-title">Add New Contract</h2>
+            <form id="contractForm" class="core-form">
+              <input type="hidden" id="contractEditIndex" value="">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contractNumber">Contract Number</label>
+                  <input type="text" id="contractNumber" placeholder="Enter contract number" required>
+                </div>
+                <div class="form-group">
+                  <label for="contractName">Contract Name</label>
+                  <input type="text" id="contractName" placeholder="Enter contract name" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contractType">Contract Type</label>
+                  <select id="contractType">
+                    <option>Client</option>
+                    <option>Employee</option>
+                    <option>Supplier</option>
+                    <option>NDA</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="contractParty">Client / Employee Name</label>
+                  <input type="text" id="contractParty" placeholder="e.g. ABC Corporation" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contractStart">Start Date</label>
+                  <input type="date" id="contractStart" required>
+                </div>
+                <div class="form-group">
+                  <label for="contractEnd">End Date</label>
+                  <input type="date" id="contractEnd" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contractStartTime">Start Time</label>
+                  <input type="time" id="contractStartTime">
+                </div>
+                <div class="form-group">
+                  <label for="contractEndTime">End Time</label>
+                  <input type="time" id="contractEndTime">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contractRenewalOption">Renewal Option</label>
+                  <select id="contractRenewalOption">
+                    <option>Manual Renewal</option>
+                    <option>Auto Renewal</option>
+                    <option>Non-Renewable</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="contractStatus">Status</label>
+                  <select id="contractStatus">
+                    <option>Draft</option>
+                    <option>Pending Approval</option>
+                    <option>Active</option>
+                    <option>Expired</option>
+                    <option>Terminated</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="contractDescription">Description / Terms &amp; Conditions</label>
+                <textarea id="contractDescription" rows="3" placeholder="Summary of terms..."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="contractUpload">Upload Contract PDF</label>
+                <input type="file" id="contractUpload" accept="application/pdf">
+              </div>
+              <button type="submit" class="btn btn-primary" id="contractSubmitBtn">Save Contract</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- RENEWALS -->
+        <div id="contract-renewals" class="subtab-view">
+          <div class="alert-banner" id="contract-alert-banner"></div>
+          <div class="card-panel">
+            <h2>Contracts Nearing Expiration</h2>
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="contractRenewalsSearch" placeholder="Search contract name or party...">
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Contract</th>
+                    <th>Expires In</th>
+                    <th>Expiration Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-contract-renewals"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-contract-renewals-pager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTRACT DETAILS MODAL -->
+      <div class="modal-overlay" id="contractDetailsModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2 id="cdTitle">Contract Information</h2>
+            <button class="modal-close" id="contractDetailsModalClose">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="doc-info-grid">
+              <div><span class="doc-info-label">Contract Number</span><span id="cdNumber">—</span></div>
+              <div><span class="doc-info-label">Client/Employee</span><span id="cdParty">—</span></div>
+              <div><span class="doc-info-label">Prepared By</span><span id="cdPrepared">Admin Workspace</span></div>
+              <div><span class="doc-info-label">Reviewed By</span><span id="cdReviewed">Legal Management</span></div>
+              <div><span class="doc-info-label">Approved By</span><span id="cdApproved">—</span></div>
+              <div><span class="doc-info-label">Start Date</span><span id="cdStart">—</span></div>
+              <div><span class="doc-info-label">End Date</span><span id="cdEnd">—</span></div>
+              <div><span class="doc-info-label">Start Time</span><span id="cdStartTime">—</span></div>
+              <div><span class="doc-info-label">End Time</span><span id="cdEndTime">—</span></div>
+              <div><span class="doc-info-label">Status</span><span id="cdStatus">—</span></div>
+            </div>
+            <div style="margin-bottom:16px;">
+              <div class="doc-info-label" style="margin-bottom:6px;">Terms and Conditions</div>
+              <p id="cdDescription" style="font-size:13px; color: var(--text-main);">—</p>
+            </div>
+            <div id="cdTerminationBox" style="display:none; margin-bottom:16px; padding:12px; border:1px solid var(--border-color); border-radius:8px; background:#fef4dc;">
+              <div class="doc-info-label" style="margin-bottom:6px;">Termination Request Pending</div>
+              <p style="font-size:13px; margin-bottom:4px;">Reason: <span id="cdTerminationReason">—</span></p>
+              <p style="font-size:12px; color: var(--text-muted); margin-bottom:10px;">Requested: <span id="cdTerminationDate">—</span></p>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm">Approve Termination</button>
+                <button type="button" class="btn btn-secondary btn-sm">Reject Request</button>
+              </div>
+            </div>
+            <div style="margin-bottom:16px;">
+              <div class="doc-info-label" style="margin-bottom:6px;">Approval Progress</div>
+              <ul class="timeline-list" id="cdApprovalProgress"></ul>
+            </div>
+            <div>
+              <div class="doc-info-label" style="margin-bottom:6px;">Attachments</div>
+              <ul class="activity-list" id="cdAttachments"></ul>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="cdUploadAttachmentBtn">+ Add Attachment</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. LEGAL MANAGEMENT VIEW (ADMIN) -->
+      <section id="page-legal" class="page-view">
+        <div class="page-header">
+          <h1>Legal Management System</h1>
+          <p>Risk mitigation matrices and case reference models.</p>
+        </div>
+
+        <!-- LEGAL DASHBOARD -->
+        <!-- LEGAL DOCUMENTS -->
+        <div id="legal-documents" class="subtab-view active-subtab">
+          <div class="card-panel">
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="legalDocSearch" placeholder="Search...">
+              </div>
+              <select id="legalDocCategory" class="category-select">
+                <option value="">All Categories</option>
+                <option>Permits</option>
+                <option>Registrations</option>
+                <option>Agreements</option>
+                <option>Policies</option>
+              </select>
+              <button class="btn btn-primary" id="uploadLegalDocBtn">+ Upload Document</button>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Document Name</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-legal-documents"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-legal-documents-pager"></div>
+          </div>
+        </div>
+
+        <!-- PERMITS & LICENSES -->
+        <div id="legal-permits" class="subtab-view">
+          <div class="alert-banner" id="permit-alert-banner"></div>
+          <div class="card-panel">
+            <h2>Permits &amp; Licenses</h2>
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="permitsSearch" placeholder="Search permit name...">
+              </div>
+              <select id="permitsStatusFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option>Active</option>
+                <option>Expired</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Permit</th>
+                    <th>Status</th>
+                    <th>Expires</th>
+                    <th>Days Remaining</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-permits"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-permits-pager"></div>
+          </div>
+        </div>
+
+        <!-- COMPLIANCE MANAGEMENT -->
+        <div id="legal-compliance" class="subtab-view">
+          <div class="card-panel">
+            <h2>Compliance Checklist</h2>
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="complianceEmployeeSearch" placeholder="Search employee name...">
+              </div>
+            </div>
+            <div id="compliance-checklist" class="employee-checklist-list"></div>
+          </div>
+        </div>
+
+        <!-- LEGAL CASES -->
+        <div id="legal-cases" class="subtab-view">
+          <div class="card-panel">
+            <h2>Legal Cases</h2>
+            <div class="toolbar-row">
+              <div class="search-box" style="width:260px;">
+                <input type="text" id="legalCasesSearch" placeholder="Search case no., employee, client, or issue...">
+              </div>
+              <select id="legalCasesStatusFilter" class="category-select">
+                <option value="">All Statuses</option>
+                <option>In Mediation</option>
+                <option>Under Review</option>
+                <option>Hearing Scheduled</option>
+                <option>Settlement Drafted</option>
+              </select>
+            </div>
+            <div class="table-container">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th>Case Number</th>
+                    <th>Employee</th>
+                    <th>Client</th>
+                    <th>Issue</th>
+                    <th>Status</th>
+                    <th>Assigned Lawyer</th>
+                    <th>Next Hearing</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-legal-cases"></tbody>
+              </table>
+            </div>
+            <div class="table-pager" id="tbl-legal-cases-pager"></div>
+          </div>
+        </div>
+
+        <!-- POLICIES -->
+        <div id="legal-policies" class="subtab-view">
+          <div class="file-grid" id="grid-policies"></div>
+        </div>
+      </section>
+
+      <!-- LEGAL DOCUMENT MODAL -->
+      <div class="modal-overlay" id="legalDocModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2 id="legalDocModalTitle">Document Information</h2>
+            <button class="modal-close" id="legalDocModalClose">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="doc-info-grid">
+              <div><span class="doc-info-label">Document Number</span><span id="modalDocNumber">—</span></div>
+              <div><span class="doc-info-label">Issue Date</span><span id="modalDocIssue">—</span></div>
+              <div><span class="doc-info-label">Expiration Date</span><span id="modalDocExpiry">—</span></div>
+              <div><span class="doc-info-label">Uploaded By</span><span id="modalDocUploader">—</span></div>
+              <div><span class="doc-info-label">Status</span><span id="modalDocStatus">—</span></div>
+            </div>
+            <div class="pdf-preview-box">PDF Preview Unavailable in Prototype Mode</div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary">Download</button>
+            <button class="btn btn-secondary">Update</button>
+            <button class="btn btn-danger" id="modalArchiveBtn">Archive</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEGAL CASE MODAL -->
+      <div class="modal-overlay" id="legalCaseModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2>Case Timeline</h2>
+            <button class="modal-close" id="legalCaseModalClose">✕</button>
+          </div>
+          <div class="modal-body">
+            <ul class="timeline-list">
+              <li class="timeline-done">Complaint Submitted</li>
+              <li class="timeline-done">Investigation</li>
+              <li class="timeline-done">Evidence Uploaded</li>
+              <li class="timeline-pending">Hearing Schedule</li>
+              <li class="timeline-pending">Resolution</li>
+            </ul>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-danger">Close Case</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. RECORDS & COMPLIANCE VIEW (ADMIN) -->
+      <section id="page-compliance" class="page-view"></section>
+
+      <!-- 10. REPORTS VIEW (CONSOLIDATED: VISITOR, CONTRACT, LEGAL, DOCUMENT, FACILITY) -->
+      <section id="page-reports" class="page-view">
+        <div class="page-header">
+          <h1>Reports</h1>
+          <p>Generate and export reports across all Facilities &amp; Administration modules.</p>
+        </div>
+
+        <!-- VISITOR REPORTS -->
+        <div id="reports-visitor" class="subtab-view active-subtab" data-role="admin hr">
+          <div class="card-panel">
+            <h2>Visitor Reports</h2>
+            <div class="toolbar-row">
+              <select id="visitorReportType" class="category-select" onchange="generateVisitorReport()">
+                <option value="">Select Report Type</option>
+                <option value="daily">Daily Visitors</option>
+                <option value="weekly">Weekly Visitors</option>
+                <option value="monthly">Monthly Visitors</option>
+                <option value="type">Visitors by Type</option>
+                <option value="frequent">Frequently Visiting Clients</option>
+                <option value="history">Visitor History</option>
+                <option value="inside">Visitors Currently Inside</option>
+                <option value="logs">Visitor Logs</option>
+              </select>
+              <div class="search-box" style="width:220px;">
+                <input type="text" id="visitorReportSearch" placeholder="Search records..." oninput="generateVisitorReport()">
+              </div>
+              <input type="date" id="visitorReportDateFrom" class="category-select" onchange="generateVisitorReport()" title="From date">
+              <span style="color: var(--text-muted); font-size:12px;">to</span>
+              <input type="date" id="visitorReportDateTo" class="category-select" onchange="generateVisitorReport()" title="To date">
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
+            </div>
+            <h3 id="visitorReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
+            <div class="table-container">
+              <table class="core-table" id="visitorReportTable">
+                <thead>
+                  <tr>
+                    <th>Visitor</th>
+                    <th>Type</th>
+                    <th>Purpose</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-visitor-report-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTRACT REPORTS -->
+        <div id="reports-contract" class="subtab-view" data-role="admin hr">
+          <div class="card-panel">
+            <h2>Contract Reports</h2>
+            <div class="toolbar-row">
+              <select id="contractReportType" class="category-select" onchange="generateContractReport()">
+                <option value="">Select Report Type</option>
+                <option value="active">Active Contracts</option>
+                <option value="expired">Expired Contracts</option>
+                <option value="nearexpiry">Contracts Near Expiration</option>
+                <option value="client">Client Contracts</option>
+                <option value="employee">Employee Contracts</option>
+                <option value="supplier">Supplier Contracts</option>
+                <option value="renewal">Renewal Report</option>
+              </select>
+              <div class="search-box" style="width:220px;">
+                <input type="text" id="contractReportSearch" placeholder="Search records..." oninput="generateContractReport()">
+              </div>
+              <input type="date" id="contractReportDateFrom" class="category-select" onchange="generateContractReport()" title="From date">
+              <span style="color: var(--text-muted); font-size:12px;">to</span>
+              <input type="date" id="contractReportDateTo" class="category-select" onchange="generateContractReport()" title="To date">
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
+            </div>
+            <h3 id="contractReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
+            <div class="table-container">
+              <table class="core-table" id="contractReportTable">
+                <thead>
+                  <tr>
+                    <th>Contract No.</th>
+                    <th>Contract Name</th>
+                    <th>Type</th>
+                    <th>Client/Employee</th>
+                    <th>Status</th>
+                    <th>Expiration</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-contract-report-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEGAL REPORTS -->
+        <div id="reports-legal" class="subtab-view" data-role="admin">
+          <div class="card-panel">
+            <h2>Legal Reports</h2>
+            <div class="toolbar-row">
+              <select id="legalReportType" class="category-select" onchange="generateLegalReport()">
+                <option value="">Select Report Type</option>
+                <option value="documents">Legal Documents</option>
+                <option value="permits">Permits &amp; Licenses</option>
+                <option value="expiring">Expiring Permits (30 Days)</option>
+                <option value="cases-open">Open Legal Cases</option>
+                <option value="cases-closed">Closed Legal Cases</option>
+                <option value="policies">Policies</option>
+              </select>
+              <div class="search-box" style="width:220px;">
+                <input type="text" id="legalReportSearch" placeholder="Search records..." oninput="generateLegalReport()">
+              </div>
+              <input type="date" id="legalReportDateFrom" class="category-select" onchange="generateLegalReport()" title="From date">
+              <span style="color: var(--text-muted); font-size:12px;">to</span>
+              <input type="date" id="legalReportDateTo" class="category-select" onchange="generateLegalReport()" title="To date">
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
+            </div>
+            <h3 id="legalReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
+            <div class="table-container">
+              <table class="core-table" id="legalReportTable">
+                <thead>
+                  <tr>
+                    <th>Name / Case No.</th>
+                    <th>Category / Party</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-legal-report-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCUMENT REPORTS -->
+        <div id="reports-document" class="subtab-view" data-role="admin">
+          <div class="card-panel">
+            <h2>Document Reports</h2>
+            <div class="toolbar-row">
+              <select id="documentReportType" class="category-select" onchange="generateDocumentReport()">
+                <option value="">Select Report Type</option>
+                <option value="all">All Documents</option>
+                <option value="admin">Admin Documents</option>
+                <option value="hr">HR Documents</option>
+                <option value="recent">Recently Added (30 Days)</option>
+                <option value="bycategory">By Document Type</option>
+              </select>
+              <div class="search-box" style="width:220px;">
+                <input type="text" id="documentReportSearch" placeholder="Search records..." oninput="generateDocumentReport()">
+              </div>
+              <input type="date" id="documentReportDateFrom" class="category-select" onchange="generateDocumentReport()" title="From date">
+              <span style="color: var(--text-muted); font-size:12px;">to</span>
+              <input type="date" id="documentReportDateTo" class="category-select" onchange="generateDocumentReport()" title="To date">
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
+            </div>
+            <h3 id="documentReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
+            <div class="table-container">
+              <table class="core-table" id="documentReportTable">
+                <thead>
+                  <tr>
+                    <th>Document Name</th>
+                    <th>Category</th>
+                    <th>Source</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-document-report-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- FACILITY REPORTS -->
+        <div id="reports-facility" class="subtab-view" data-role="admin hr">
+          <div class="card-panel">
+            <h2>Facility Reports</h2>
+            <div class="toolbar-row">
+              <select id="facilityReportType" class="category-select" onchange="generateFacilityReport()">
+                <option value="">Select Report Type</option>
+                <option value="today">Today's Reservations</option>
+                <option value="upcoming">Upcoming Reservations</option>
+                <option value="pending">Pending Requests</option>
+                <option value="maintenance">Maintenance Schedule</option>
+                <option value="utilization">Facility Utilization</option>
+                <option value="history">Full Reservation History</option>
+              </select>
+              <div class="search-box" style="width:220px;">
+                <input type="text" id="facilityReportSearch" placeholder="Search records..." oninput="generateFacilityReport()">
+              </div>
+              <input type="date" id="facilityReportDateFrom" class="category-select" onchange="generateFacilityReport()" title="From date">
+              <span style="color: var(--text-muted); font-size:12px;">to</span>
+              <input type="date" id="facilityReportDateTo" class="category-select" onchange="generateFacilityReport()" title="To date">
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
+            </div>
+            <h3 id="facilityReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
+            <div class="table-container">
+              <table class="core-table" id="facilityReportTable">
+                <thead>
+                  <tr>
+                    <th>Facility</th>
+                    <th>Requested By</th>
+                    <th>Date / Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-facility-report-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. USER PROFILE VIEW -->
+      <section id="page-profile" class="page-view">
+        <div class="page-header">
+          <h1>System Administration Identity Profile</h1>
+          <p>Operational permissions and system metadata variables.</p>
+        </div>
+        <div class="card-panel profile-card">
+          <div class="avatar-large" id="profileAvatar">AD</div>
+          <div class="profile-details">
+            <h2 id="profileRoleTitle">F&amp;A Operations Director</h2>
+            <p><strong>Security Clearance Group:</strong> <span id="profileClearance">Level-5 Master Control Authorization Access</span></p>
+            <p><strong>Assigned Operations Node:</strong> Central Administrative Facility Complex Office Area</p>
+            <p><strong>System Session State:</strong> Active Operational Standard Mode</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  </div>
+  <!-- END APP SHELL -->
