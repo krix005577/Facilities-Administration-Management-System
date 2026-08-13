@@ -84,11 +84,11 @@ export default function FacilityReservationModule() {
     setActiveSubtab("res-new");
   }
 
-  function handleEdit(index) {
-    setPrefillFacility(null);
-    setEditingIndex(index);
-    setActiveSubtab("res-new");
-  }
+  function handleEdit(id) {
+  setPrefillFacility(null);
+  setEditingIndex(id);
+  setActiveSubtab("res-new");
+}
 
   function handleFormDone() {
     setEditingIndex(null);
@@ -126,6 +126,7 @@ export default function FacilityReservationModule() {
           actions={reservationActions}
           editingIndex={editingIndex}
           prefillFacility={prefillFacility}
+          facilities={facilities}
           onDone={handleFormDone}
         />
       )}

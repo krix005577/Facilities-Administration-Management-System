@@ -61,23 +61,6 @@ function createFormData(fields, includeCreateOnlyFields = false) {
   return formData;
 }
 
-// error kasi si react ang gumawa ng facility code dapat si laravel controller
-// function generateFacilityCode(facilities) {
-//   const numbers = facilities
-//     .map((facility) => {
-//       const code = facility.facilityCode || "";
-//       const match = code.match(/\d+/);
-
-//       return match ? parseInt(match[0], 10) : 0;
-//     })
-//     .filter((number) => !Number.isNaN(number));
-
-//   const nextNumber = numbers.length > 0
-//     ? Math.max(...numbers) + 1
-//     : 1;
-
-//   return `FAC-${String(nextNumber).padStart(3, "0")}`;
-// }
 
 export function useFacilities() {
   const [facilities, setFacilities] = useState([]);
@@ -89,7 +72,13 @@ export function useFacilities() {
 
       const response = await axios.get(API_URL);
 
-      setFacilities(response.data.map(transformFacility));
+      console.log("FACILITIES FROM LARAVEL:", response.data);
+
+      const transformed = response.data.map(transformFacility);
+
+      console.log("TRANSFORMED FACILITIES:", transformed);
+
+      setFacilities(transformed);
     } catch (error) {
       console.error("Failed to fetch facilities:", error);
     } finally {

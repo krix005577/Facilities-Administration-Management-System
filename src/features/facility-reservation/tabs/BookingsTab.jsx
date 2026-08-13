@@ -25,9 +25,9 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
   const { page, totalPages, start, setPage } = usePager(filtered.length);
   const visible = filtered.slice(start, start + 8);
 
-  function handleDelete(idx) {
-    if (window.confirm("Confirm removal of this facility track entry?")) {
-      actions.remove(idx);
+  function handleDelete(id) {
+    if (window.confirm("Confirm archive of this reservation?")) {
+      actions.remove(id);
     }
   }
 
@@ -96,10 +96,13 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
                   </td>
                   {!isAdmin && (
                     <td>
-                      <button className="btn btn-secondary btn-sm" onClick={() => onEdit(idx)}>
+                      <button className="btn btn-secondary btn-sm" onClick={() => onEdit(item.id)}>
                         Edit
                       </button>{" "}
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(idx)}>
+                      <button
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleDelete(item.id)}
+                      >
                         Archive
                       </button>
                     </td>

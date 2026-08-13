@@ -1,31 +1,190 @@
-import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
-import { RESERVATIONS_KEY } from "./constants.js";
+import { useCallback, useEffect, useState } from "react";
+import api from "../../lib/api.js";
+
+function transformReservation(reservation) {
+  return {
+    id: reservation.id,
+    userId: reservation.user_id,
+
+    applicant: reservation.user?.name || "",
+    department: reservation.user?.department || "",
+
+    facility: reservation.facility?.name || "",
+    facilityId: reservation.facility_id,
+
+    date: reservation.date
+      ? reservation.date.slice(0, 10)
+      : "",
+
+    time: reservation.start_time || "",
+    endTime: reservation.end_time || "",
+
+    participants: reservation.participants ?? "",
+    purpose: reservation.purpose || "",
+    remarks: reservation.remarks || "",
+
+    status: reservation.status || "Pending",
+  };
+}
 
 export function useReservations() {
-  const [reservations, setReservations] = useLocalStorageList(RESERVATIONS_KEY);
+  const [reservations, setReservations] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const actions = useMemo(
-    () => ({
-      add(fields) {
-        setReservations((prev) => [...prev, { ...fields, status: "Pending" }]);
-      },
-      update(index, fields) {
-        setReservations((prev) =>
-          prev.map((item, i) => (i === index ? { ...item, ...fields } : item))
-        );
-      },
-      remove(index) {
-        setReservations((prev) => prev.filter((_, i) => i !== index));
-      },
-      setStatus(index, status) {
-        setReservations((prev) =>
-          prev.map((item, i) => (i === index ? { ...item, status } : item))
-        );
-      },
-    }),
-    [setReservations]
-  );
+  const fetchReservations = useCallback(async () => {
+    try {
+      setLoading(true);
 
-  return [reservations, actions];
+      const response = await api.get("/reservations");
+
+      const transformed = response.data
+        .filter((reservation) => reservation.status !== "Archived")
+        .map(transformReservation);
+
+      setReservations(transformed);
+    } catch (error) {
+      console.error("Failed to fetch reservations:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchReservations();
+  }, [fetchReservations]);
+
+  const add = async (fields) => {
+    try {
+      const response = await api.post("/reservations", {
+        facility_id: fields.facilityId,
+        date: fields.date,
+        start_time: fields.time,
+        end_time: fields.endTime,
+        participants: fields.participants || null,
+        purpose: fields.purpose,
+        remarks: fields.remarks || null,
+      });
+
+      const newReservation = transformReservation(response.data.data);
+
+      setReservations((prev) => [
+        newReservation,
+        ...prev,
+      ]);
+
+      return newReservation;
+    } catch (error) {
+      console.error("Failed to create reservation:", error);
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to create reservation."
+      );
+
+      throw error;
+    }
+  };
+
+  const update = async (id, fields) => {
+    try {
+      const response = await api.put(
+        `/reservations/${id}`,
+        {
+          facility_id: fields.facilityId,
+          date: fields.date,
+          start_time: fields.time,
+          end_time: fields.endTime,
+          participants: fields.participants || null,
+          purpose: fields.purpose,
+          remarks: fields.remarks || null,
+        }
+      );
+
+      const updatedReservation = transformReservation(
+        response.data.data
+      );
+
+      setReservations((prev) =>
+        prev.map((reservation) =>
+          reservation.id === id
+            ? updatedReservation
+            : reservation
+        )
+      );
+
+      return updatedReservation;
+    } catch (error) {
+      console.error("Failed to update reservation:", error);
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to update reservation."
+      );
+
+      throw error;
+    }
+  };
+
+  const remove = async (id) => {
+    try {
+      await api.delete(`/reservations/${id}`);
+
+      setReservations((prev) =>
+        prev.filter((reservation) => reservation.id !== id)
+      );
+    } catch (error) {
+      console.error("Failed to archive reservation:", error);
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to archive reservation."
+      );
+
+      throw error;
+    }
+  };
+
+  const setStatus = async (id, status) => {
+    try {
+      const response = await api.put(
+        `/reservations/${id}`,
+        { status }
+      );
+
+      const updatedReservation = transformReservation(
+        response.data.data
+      );
+
+      setReservations((prev) =>
+        prev.map((reservation) =>
+          reservation.id === id
+            ? updatedReservation
+            : reservation
+        )
+      );
+
+      return updatedReservation;
+    } catch (error) {
+      console.error("Failed to update reservation status:", error);
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to update reservation status."
+      );
+
+      throw error;
+    }
+  };
+
+  return [
+    reservations,
+    {
+      add,
+      update,
+      remove,
+      setStatus,
+      refresh: fetchReservations,
+      loading,
+    },
+  ];
 }
