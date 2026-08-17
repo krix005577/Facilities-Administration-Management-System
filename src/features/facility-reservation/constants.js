@@ -5,23 +5,11 @@ export const ROLES = {
   MAINTENANCE_STAFF: "maintenance_staff",
 };
 
-// Mirrors FACILITY_INFO in public/legacy-script.js. Kept as a separate
+// Mirrors FACILITY_INFO in public/. Kept as a separate
 // source of truth for this module so it works as a real, standalone React
-// component instead of reaching into the legacy script's globals.
-export const FACILITY_INFO = [
-  { name: "Conference Facility Hall Alpha", capacity: 15 },
-  { name: "Main Strategy War-Room", capacity: 10 },
-  { name: "Records Retention Vault", capacity: 4 },
-  { name: "Server Infrastructure Array", capacity: "—" },
-  { name: "Conference Facility Hall Beta", capacity: 20 },
-  { name: "Executive Boardroom", capacity: 8 },
-  { name: "Training Room 1", capacity: 25 },
-  { name: "Training Room 2", capacity: 25 },
-  { name: "Multi-Purpose Function Hall", capacity: 60 },
-  { name: "HR Interview Room", capacity: 3 },
-];
-
-export const FACILITIES = FACILITY_INFO.map((f) => f.name);
+// component instead of reaching into the 
+export const FACILITY_INFO = [];
+export const FACILITIES = [];
 
 export const RESERVATIONS_KEY = "fa_reservations";
 export const MAINTENANCE_KEY = "fa_maintenance";
@@ -51,7 +39,7 @@ export const SUBTABS = [
 export const JOB_ORDERS_KEY = "fa_job_orders";
 export const JOB_NOTIFICATIONS_KEY = "fa_job_notifications";
 
-// There's no per-user login in this demo build — the whole app is a single
+// There's no per-user login in this  — the whole app is a single
 // browser session that switches between one Admin/HR/Maintenance Staff
 // "seat" via ROLE_KEY. To let that one maintenance_staff seat act as any
 // of several named staff members (needed for Accept/Transfer to mean
@@ -59,7 +47,7 @@ export const JOB_NOTIFICATIONS_KEY = "fa_job_notifications";
 // as ROLE_KEY.
 export const STAFF_KEY = "fa_staff_name";
 
-export const MAINTENANCE_STAFF_ROSTER = ["Juan Dela Cruz", "Pedro Santos", "Mark Reyes"];
+export const MAINTENANCE_STAFF_ROSTER = [];
 
 export const JOB_PRIORITIES = ["High", "Medium", "Low"];
 

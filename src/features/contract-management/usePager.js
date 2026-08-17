@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TABLE_PAGE_SIZE } from "./constants.js";
 
-// Keeps a table to one page at a time, like the legacy tablePageState did —
+// Keeps a table to one page at a time, like the 
 // but as real React state instead of a module-level object keyed by DOM id.
 export function usePager(totalItems, pageSize = TABLE_PAGE_SIZE) {
   const [page, setPage] = useState(1);

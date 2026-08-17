@@ -1,7 +1,7 @@
-// Mirrors legacy window.exportTableAsExcel/printTable, just taking the
+// Mirrors 
 // <table> element directly (via a ref) instead of looking it up by id.
 // The XLSX global comes from the CDN script tag in index.html — same
-// source the legacy script relies on, so no new dependency is needed.
+// source the 
 
 export function exportTableAsExcel(table, filename) {
   if (!table || typeof window === "undefined" || typeof window.XLSX === "undefined") {

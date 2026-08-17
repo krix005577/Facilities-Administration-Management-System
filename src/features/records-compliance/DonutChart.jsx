@@ -1,4 +1,4 @@
-// Mirrors the legacy renderDonutChart(): a ring built from one <circle>
+// Mirrors the 
 // per segment using stroke-dasharray/offset, plus a center label and a
 // text legend with percentages.
 export default function DonutChart({ segments, centerValue, centerLabel }) {

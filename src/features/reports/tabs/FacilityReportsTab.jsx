@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useLocalStorageList } from "../useLocalStorageList.js";
+import { useEmbeddedDataList } from "../useEmbeddedDataList.js";
 import { FACILITIES, FACILITY_REPORT_OPTIONS, MAINTENANCE_KEY, RESERVATIONS_KEY } from "../constants.js";
 import { formatDisplayDate, reportDateMatch, reportTextMatch, todayStr } from "../utils.js";
 import { exportTableAsExcel, printTable } from "../tableExport.js";
@@ -7,8 +7,8 @@ import ReportToolbar from "../ReportToolbar.jsx";
 import ReportTable from "../ReportTable.jsx";
 
 export default function FacilityReportsTab() {
-  const [reservations] = useLocalStorageList(RESERVATIONS_KEY);
-  const [maintenance] = useLocalStorageList(MAINTENANCE_KEY);
+  const [reservations] = useEmbeddedDataList(RESERVATIONS_KEY);
+  const [maintenance] = useEmbeddedDataList(MAINTENANCE_KEY);
   const [reportType, setReportType] = useState("");
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");

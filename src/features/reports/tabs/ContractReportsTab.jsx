@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useLocalStorageList } from "../useLocalStorageList.js";
+import { useEmbeddedDataList } from "../useEmbeddedDataList.js";
 import { CONTRACTS_KEY, CONTRACT_REPORT_OPTIONS } from "../constants.js";
 import { formatDisplayDate, reportDateMatch, reportTextMatch } from "../utils.js";
 import { exportTableAsExcel, printTable } from "../tableExport.js";
@@ -7,7 +7,7 @@ import ReportToolbar from "../ReportToolbar.jsx";
 import ReportTable from "../ReportTable.jsx";
 
 export default function ContractReportsTab() {
-  const [contracts] = useLocalStorageList(CONTRACTS_KEY);
+  const [contracts] = useEmbeddedDataList(CONTRACTS_KEY);
   const [reportType, setReportType] = useState("");
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");

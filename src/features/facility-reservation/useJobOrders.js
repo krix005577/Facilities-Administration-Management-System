@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 import { JOB_ORDERS_KEY } from "./constants.js";
 import { todayStr } from "./utils.js";
 
@@ -15,7 +15,7 @@ import { todayStr } from "./utils.js";
 //   createdAt,
 // }
 export function useJobOrders() {
-  const [jobOrders, setJobOrders] = useLocalStorageList(JOB_ORDERS_KEY);
+  const [jobOrders, setJobOrders] = useEmbeddedDataList(JOB_ORDERS_KEY);
 
   const actions = useMemo(
     () => ({

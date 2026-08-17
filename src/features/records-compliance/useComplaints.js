@@ -1,18 +1,18 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 import { COMPLAINTS_KEY } from "./constants.js";
 import { todayStr } from "./utils.js";
 
 export function useComplaints() {
-  const [complaints, setComplaints] = useLocalStorageList(COMPLAINTS_KEY);
+  const [complaints, setComplaints] = useEmbeddedDataList(COMPLAINTS_KEY);
 
   const actions = useMemo(
     () => ({
-      // Mirrors the legacy handleComplaintSubmit().
+      // Mirrors the 
       add(name, subject) {
         setComplaints((prev) => [...prev, { name, subject, date: todayStr(), status: "Open" }]);
       },
-      // Mirrors the legacy resolveComplaint().
+      // Mirrors the 
       resolve(index) {
         setComplaints((prev) => prev.map((c, i) => (i === index ? { ...c, status: "Closed" } : c)));
       },

@@ -1,4 +1,4 @@
-// Mirrors the legacy renderBarChart(): one horizontal track per bar, width
+// Mirrors the 
 // scaled to the largest value, with a value + percentage label.
 export default function BarChart({ title, bars }) {
   const total = bars.reduce((sum, b) => sum + b.value, 0);

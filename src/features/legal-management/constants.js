@@ -19,18 +19,9 @@ export const PERMIT_STATUSES = ["Active", "Expired"];
 
 export const CASE_STATUSES = ["In Mediation", "Under Review", "Hearing Scheduled", "Settlement Drafted"];
 
-// Static policy library — mirrors the fixed list the legacy renderPolicies()
-// rendered (Policies aren't stored in localStorage in the original app).
-export const POLICIES = [
-  "Employee Handbook",
-  "Code of Conduct",
-  "Recruitment Policy",
-  "Leave Policy",
-  "Health & Safety Policy",
-  "Data Privacy Policy",
-];
+export const POLICIES = [];
 
-// Static case timeline — the legacy legalCaseModal showed the same steps
+// Static case timeline — the 
 // for every case rather than reading case-specific progress.
 export const CASE_TIMELINE = [
   { label: "Complaint Submitted", done: true },

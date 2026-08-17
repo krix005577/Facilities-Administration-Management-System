@@ -1,6 +1,6 @@
 import { CASE_TIMELINE } from "./constants.js";
 
-// Mirrors the legacy legalCaseModal: a fixed timeline shown for whichever
+// Mirrors the 
 // case row was clicked (the original markup wasn't case-specific either).
 export default function LegalCaseModal({ open, onClose }) {
   if (!open) return null;

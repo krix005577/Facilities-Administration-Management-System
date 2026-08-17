@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 
-// Fills in any fields missing from partial records so the UI never
-// has to guard against undefined — every facility always has the full shape.
+const FACILITIES_KEY = "fa_facilities_v2";
+
+// No demo/sample facilities are bundled in the frontend.
+const EMPTY_FACILITIES = [];
+
 function normalize(list) {
-  if (!Array.isArray(list) || list.length === 0) return [];
+  if (!Array.isArray(list)) return [];
   return list.map((f, i) => ({
     id: f.id || `FAC-${String(i + 1).padStart(3, "0")}`,
     name: f.name || "Untitled Facility",
@@ -27,7 +30,8 @@ function nextId(facilities) {
 }
 
 export function useFacilities() {
-  const [facilities, setFacilities] = useState([]);
+  const [rawFacilities, setFacilities] = useEmbeddedDataList(FACILITIES_KEY, EMPTY_FACILITIES);
+  const facilities = normalize(rawFacilities);
 
   const addFacility = (fields) => {
     const newFacility = {
@@ -46,9 +50,6 @@ export function useFacilities() {
     return newFacility;
   };
 
-  // Per the Edit Facility spec, only Name, Description, Capacity, Schedule
-  // (available hours), Image, and Status can be changed after creation —
-  // Category, Location, and Equipment stay as set when the facility was added.
   const editFacility = (id, fields) => {
     setFacilities((prev) =>
       prev.map((f) =>
@@ -67,16 +68,7 @@ export function useFacilities() {
     );
   };
 
-  const deleteFacility = (id) => {
-    setFacilities((prev) => prev.filter((f) => f.id !== id));
-  };
+  const deleteFacility = (id) => setFacilities((prev) => prev.filter((f) => f.id !== id));
 
-  return [
-    facilities,
-    {
-      add: addFacility,
-      edit: editFacility,
-      delete: deleteFacility,
-    },
-  ];
+  return [facilities, { add: addFacility, edit: editFacility, delete: deleteFacility }];
 }

@@ -7,7 +7,7 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
   const [statusFilter, setStatusFilter] = useState("");
 
   // Keep the original array index attached to each row so Edit/Delete still
-  // reference the correct entry after filtering — same trick the legacy
+  // reference the correct entry after filtering — same trick the 
   // renderer used.
   const filtered = useMemo(() => {
     return reservations

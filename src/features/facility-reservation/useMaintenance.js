@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 import { MAINTENANCE_KEY, MAINTENANCE_STATUSES } from "./constants.js";
 import { generateId, todayStr } from "./utils.js";
 
@@ -9,7 +9,7 @@ import { generateId, todayStr } from "./utils.js";
 //   status: "Under Review" | "Scheduled" | "In Progress" | "Completed",
 //   date,          // date of the CURRENT status — kept in sync with
 //                   // statusDates[status]. This is also the field the
-//                   // legacy dashboard (public/legacy-script.js) and
+//                   // 
 //                   // facilityStatusFor()/AvailabilityTab already read,
 //                   // so it has to keep meaning "the relevant active date".
 //   statusDates: { "Under Review": "", "Scheduled": "", "In Progress": "", "Completed": "" },
@@ -54,7 +54,7 @@ function normalize(list) {
 }
 
 export function useMaintenance() {
-  const [rawMaintenance, setMaintenance] = useLocalStorageList(MAINTENANCE_KEY);
+  const [rawMaintenance, setMaintenance] = useEmbeddedDataList(MAINTENANCE_KEY);
   
   const maintenance = useMemo(() => normalize(rawMaintenance), [rawMaintenance]);
 

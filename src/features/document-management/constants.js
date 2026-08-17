@@ -21,5 +21,3 @@ export const HR_CATEGORIES = [
   "Compliance Documents",
   "Training Materials",
 ];
-
-

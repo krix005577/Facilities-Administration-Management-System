@@ -18,7 +18,7 @@ import HistoryTab from "./tabs/HistoryTab.jsx";
 import { ROLE_KEY } from "./constants.js";
 
 function readRole() {
-  return (typeof window !== "undefined" && localStorage.getItem(ROLE_KEY)) || "hr";
+  return (typeof window !== "undefined" && window.__FA_RUNTIME_DATA__?.fa_role) || "hr";
 }
 
 export default function FacilityReservationModule() {
@@ -45,7 +45,7 @@ export default function FacilityReservationModule() {
   const [facilities, facilitiesActions] = useFacilities();
 
   // Admin is monitoring-only here — if a role switch leaves "New
-  // Reservation" selected, fall back to the list, same as the legacy
+  // Reservation" selected, fall back to the list, same as the 
   // applyRole() did.
   useEffect(() => {
     if (isAdmin && activeSubtab === "res-new") setActiveSubtab("res-list");
@@ -61,9 +61,9 @@ export default function FacilityReservationModule() {
   }, [isMaintenanceStaff, activeSubtab]);
 
   // Bridge: the left sidebar's submenu buttons (outside this component,
-  // rendered by the legacy shell markup) are the original entry points for
+  // rendered by the 
   // switching sub-tabs. Listening for their clicks keeps that nav working
-  // without this module needing to reach into the legacy script.
+  // without this module needing to reach into the 
   useEffect(() => {
     const buttons = document.querySelectorAll('.submenu-item[data-target="reservation"]');
     function handleClick(e) {

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useLocalStorageList } from "../useLocalStorageList.js";
+import { useEmbeddedDataList } from "../useEmbeddedDataList.js";
 import { DOCS_HR_KEY, DOCS_KEY, DOCUMENT_REPORT_OPTIONS } from "../constants.js";
 import { reportDateMatch, reportTextMatch } from "../utils.js";
 import { exportTableAsExcel, printTable } from "../tableExport.js";
@@ -7,8 +7,8 @@ import ReportToolbar from "../ReportToolbar.jsx";
 import ReportTable from "../ReportTable.jsx";
 
 export default function DocumentReportsTab() {
-  const [docsAdminRaw] = useLocalStorageList(DOCS_KEY);
-  const [docsHrRaw] = useLocalStorageList(DOCS_HR_KEY);
+  const [docsAdminRaw] = useEmbeddedDataList(DOCS_KEY);
+  const [docsHrRaw] = useEmbeddedDataList(DOCS_HR_KEY);
   const [reportType, setReportType] = useState("");
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");

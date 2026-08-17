@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useDocuments } from "./useDocuments.js";
 import DocumentTable from "./DocumentTable.jsx";
 
-// Shared panel for both Document Management pages — the legacy app kept
+// Shared panel for both Document Management pages — the 
 // Admin (`fa_documents`) and HR (`fa_documents_hr`) as two structurally
 // identical sections with separate storage, form ids, and category lists.
 // Rather than duplicate the component tree, this one component is

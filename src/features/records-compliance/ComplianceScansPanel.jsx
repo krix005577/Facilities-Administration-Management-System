@@ -1,6 +1,6 @@
-// Mirrors the legacy "Automated Compliance Scans" card: two static KPIs
+// Mirrors the 
 // (the original never wired these to real data either) plus a button that
-// just shows a mock-scan alert.
+// Shows the scan status UI; real scan data will come from the backend.
 export default function ComplianceScansPanel() {
   return (
     <div className="card-panel">
@@ -21,7 +21,7 @@ export default function ComplianceScansPanel() {
       </div>
       <button
         className="btn btn-secondary"
-        onClick={() => window.alert("Running validation matrix trace across LocalStorage clusters.")}
+        onClick={() => window.alert("Running validation matrix trace across embedded HTML data.")}
       >
         Execute System Integrity Scans
       </button>

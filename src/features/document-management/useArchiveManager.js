@@ -1,11 +1,11 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 
 const ARCHIVE_KEY = "fa_archives";
 
 // Centralized archive management for all modules
 export function useArchiveManager() {
-  const [archives, setArchives] = useLocalStorageList(ARCHIVE_KEY);
+  const [archives, setArchives] = useEmbeddedDataList(ARCHIVE_KEY);
 
   const actions = useMemo(
     () => ({

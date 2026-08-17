@@ -10,198 +10,266 @@ import RecordsComplianceModule from "./features/records-compliance/RecordsCompli
 import ReportsModule from "./features/reports/ReportsModule.jsx";
 import ProfileModule from "./features/profile/ProfileModule.jsx";
 
-// This build keeps most of the original app's markup and script.js logic
-// intact (minimal refactor) instead of rewriting ~3,300 lines of imperative
-// DOM code into React state/components. React's job here is the app shell:
-// it fetches the static markup partial (public/app-shell.html, extracted
-// verbatim from the original index.html body) and injects it, then loads
-// the original script (public/legacy-script.js, lightly patched — see
-// comments in that file) which drives all behavior via getElementById/
-// onclick just like before.
-//
-// The Facility Reservation section (#page-reservation), the Visitor
-// Management section (#page-visitor), the Contract Management section
-// (#page-contract), the Legal Management section (#page-legal), the
-// Document Management sections (#page-document, #page-hr-document), the
-// Records & Compliance section (#page-compliance), and the Reports section
-// (#page-reports), and the User Profile section (#page-profile) are the
-// pieces converted so far to real React component trees with hooks (see
-// src/features/facility-reservation, src/features/visitor-management,
-// src/features/contract-management, src/features/legal-management,
-// src/features/document-management, src/features/records-compliance,
-// src/features/reports, and src/features/profile).
-// Once the legacy script has finished its initial bind/render pass, we
-// mount those components into their respective sections, which replaces
-// the legacy-rendered markup there and takes over its behavior — state,
-// filtering, and localStorage read/writes — entirely in React from that
-// point on. The rest of the app (sidebar nav, Home dashboard, other
-// modules) is untouched and keeps working exactly as before, since it
-// only depends on each section having the "page-view" wrapper it already
-// has.
+const ROLE_KEY = "fa_role";
+const STAFF_KEY = "fa_staff_name";
+
+function parseValue(value) {
+  const text = value.trim();
+  if (!text) return "";
+  if ((text.startsWith("{") && text.endsWith("}")) || (text.startsWith("[") && text.endsWith("]"))) {
+    try { return JSON.parse(text); } catch {}
+  }
+  if (text === "true") return true;
+  if (text === "false") return false;
+  if (text === "null") return null;
+  if (/^-?\d+(\.\d+)?$/.test(text)) return Number(text);
+  return text;
+}
+
+function parseEmbeddedHtmlData() {
+  const root = document.getElementById("fa-embedded-html-data");
+  const stores = {};
+  if (!root) return stores;
+
+  root.querySelectorAll(":scope > .embedded-data-store").forEach((store) => {
+    const key = store.dataset.store;
+    const records = [...store.querySelectorAll(":scope > .embedded-record")].map((record) => {
+      const item = {};
+      record.querySelectorAll(":scope > p").forEach((p) => {
+        const strong = p.querySelector("strong");
+        if (!strong) return;
+        const field = strong.textContent.replace(/:$/, "").trim();
+        const value = p.textContent.slice(strong.textContent.length).trim();
+        item[field] = parseValue(value);
+      });
+      return item;
+    });
+    stores[key] = records;
+  });
+
+  if (stores.fa_staff_name?.[0]?.name) stores.fa_staff_name = stores.fa_staff_name[0].name;
+  window.__FA_RUNTIME_DATA__ = stores;
+  window.__FA_RUNTIME_EVENTS__ ||= new EventTarget();
+  return stores;
+}
+
+function emitRuntimeChange(key) {
+  window.__FA_RUNTIME_EVENTS__?.dispatchEvent(new CustomEvent("change", { detail: { key } }));
+}
+
+export function getRuntimeList(key, fallback = []) {
+  const data = window.__FA_RUNTIME_DATA__ || {};
+  const value = data[key];
+  return Array.isArray(value) ? value : fallback;
+}
+
+export function setRuntimeList(key, updater) {
+  const data = window.__FA_RUNTIME_DATA__ || (window.__FA_RUNTIME_DATA__ = {});
+  const previous = Array.isArray(data[key]) ? data[key] : [];
+  const next = typeof updater === "function" ? updater(previous) : updater;
+  data[key] = Array.isArray(next) ? next : [];
+  emitRuntimeChange(key);
+  return data[key];
+}
+
+export function getRuntimeValue(key, fallback = "") {
+  return window.__FA_RUNTIME_DATA__?.[key] ?? fallback;
+}
+
+export function setRuntimeValue(key, value) {
+  window.__FA_RUNTIME_DATA__ ||= {};
+  window.__FA_RUNTIME_DATA__[key] = value;
+  emitRuntimeChange(key);
+}
+
+function applyRoleVisibility(role) {
+  document.querySelectorAll("[data-role]").forEach((node) => {
+    const roles = (node.dataset.role || "").split(/\s+/).filter(Boolean);
+    node.style.display = roles.includes(role) ? "" : "none";
+  });
+}
+
+function showPage(target, subtab) {
+  document.querySelectorAll(".page-view").forEach((page) => page.classList.remove("active-view"));
+  const page = document.getElementById(`page-${target}`);
+  if (!page) return;
+  page.classList.add("active-view");
+
+  document.querySelectorAll(".menu-item, .submenu-item").forEach((item) => item.classList.remove("active"));
+  const selector = subtab
+    ? `.submenu-item[data-target="${target}"][data-subtab="${subtab}"]`
+    : `.menu-item[data-target="${target}"]`;
+  document.querySelector(selector)?.classList.add("active");
+
+  if (subtab) {
+    document.querySelectorAll(`#page-${target} .subtab-view`).forEach((view) => view.classList.remove("active-subtab"));
+    document.getElementById(subtab)?.classList.add("active-subtab");
+  }
+}
+
+function updateIdentity(role) {
+  const names = { admin: "Admin Workspace", hr: "HR Workspace", maintenance_staff: "Maintenance Workspace" };
+  const initials = { admin: "AD", hr: "HR", maintenance_staff: "MS" };
+  const title = names[role] || "Workspace";
+  const avatar = initials[role] || "US";
+  document.getElementById("navUserName")?.replaceChildren(document.createTextNode(title));
+  document.getElementById("navAvatar")?.replaceChildren(document.createTextNode(avatar));
+  document.getElementById("profileAvatar")?.replaceChildren(document.createTextNode(avatar));
+}
+
+function mountModule(containerId, Component) {
+  const container = document.getElementById(containerId);
+  if (!container) return () => {};
+  const root = createRoot(container);
+  root.render(<Component />);
+  return () => root.unmount();
+}
+
 export default function App() {
   const [html, setHtml] = useState(null);
-  const [legacyReady, setLegacyReady] = useState(false);
 
-  // Step 1: fetch and inject the original markup.
   useEffect(() => {
-    let cancelled = false;
+    // The embedded records live directly in index.html. Parse them from the
+    // real document before mounting the fetched UI fragment.
+    parseEmbeddedHtmlData();
     fetch("/app-shell.html")
       .then((res) => res.text())
-      .then((text) => {
-        if (!cancelled) setHtml(text);
-      });
-    return () => {
-      cancelled = true;
-    };
+      .then(setHtml)
+      .catch((err) => console.error("Unable to load HTML workspace:", err));
   }, []);
 
-  // Step 2: once the markup is in the DOM, load the legacy script and run
-  // its init routine explicitly (DOMContentLoaded has already fired by the
-  // time React mounts, so the script can't rely on that event). We wait
-  // for this to finish — it binds sidebar nav events against the original
-  // markup — before handing #page-reservation over to React in step 3.
   useEffect(() => {
-    if (html === null) return;
+    if (html === null) return undefined;
 
-    window.__FA_REACT_MOUNT__ = true;
+    const loginScreen = document.getElementById("loginScreen");
+    const appShell = document.getElementById("appShell");
+    const form = document.getElementById("loginForm");
+    const error = document.getElementById("loginError");
+    let selectedRole = "admin";
 
-    let existing = document.getElementById("legacy-fa-script");
-    if (existing) {
-      // Script already loaded (e.g. React StrictMode double-effect) — just
-      // re-run init against the freshly-injected markup.
-      if (window.faInit) window.faInit();
-      setLegacyReady(true);
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.id = "legacy-fa-script";
-    script.src = "/legacy-script.js";
-    script.onload = () => {
-      if (window.faInit) window.faInit();
-      setLegacyReady(true);
+    const roleTabs = [...document.querySelectorAll("[data-login-role]")];
+    const selectRole = (role) => {
+      selectedRole = role;
+      roleTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.loginRole === role));
+      if (error) error.style.display = "none";
     };
-    document.body.appendChild(script);
+    roleTabs.forEach((tab) => tab.addEventListener("click", () => selectRole(tab.dataset.loginRole)));
+
+    const login = (event) => {
+      event.preventDefault();
+
+      // Frontend role-preview mode: no demo credentials and no stored
+      // accounts are used. The selected role only controls which UI the
+      // reviewer sees. The backend developer can replace this handler with
+      // the real authentication API without changing the UI.
+      setRuntimeValue(ROLE_KEY, selectedRole);
+      setRuntimeValue(STAFF_KEY, "");
+      updateIdentity(selectedRole);
+      applyRoleVisibility(selectedRole);
+      if (error) error.style.display = "none";
+      loginScreen.style.display = "none";
+      appShell.style.display = "flex";
+      showPage("home");
+    };
+
+    form?.addEventListener("submit", login);
+
+    const clickHandler = (event) => {
+      const dropdown = event.target.closest(".dropdown-toggle");
+      if (dropdown) {
+        const wrapper = dropdown.closest(".menu-dropdown");
+        if (wrapper) {
+          const willOpen = !wrapper.classList.contains("open");
+          // Close sibling dropdowns so the sidebar behaves like the original UI.
+          document.querySelectorAll(".menu-dropdown.open").forEach((other) => {
+            if (other !== wrapper) other.classList.remove("open");
+          });
+          wrapper.classList.toggle("open", willOpen);
+        }
+        return;
+      }
+      const moduleTab = event.target.closest(".module-tab");
+      if (moduleTab) {
+        const role = getRuntimeValue(ROLE_KEY, "");
+        const allowed = (moduleTab.dataset.role || "").split(/\s+/).filter(Boolean);
+        if (allowed.length && !allowed.includes(role)) return;
+        const module = moduleTab.dataset.module;
+        document.querySelectorAll(".module-tab").forEach((tab) => tab.classList.remove("active"));
+        moduleTab.classList.add("active");
+        document.querySelectorAll(".module-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.dataset.modulePanel === module);
+        });
+        return;
+      }
+
+      const item = event.target.closest(".menu-item, .submenu-item");
+      if (!item || item.id === "logoutBtn") return;
+      const role = getRuntimeValue(ROLE_KEY, "");
+      const allowed = (item.dataset.role || "").split(/\s+/).filter(Boolean);
+      if (allowed.length && !allowed.includes(role)) return;
+      showPage(item.dataset.target, item.dataset.subtab);
+    };
+
+    const logout = () => {
+      setRuntimeValue(ROLE_KEY, "");
+      setRuntimeValue(STAFF_KEY, "");
+      appShell.style.display = "none";
+      loginScreen.style.display = "";
+      document.getElementById("loginUsername").value = "";
+      document.getElementById("loginPassword").value = "";
+      selectRole("admin");
+    };
+
+    document.addEventListener("click", clickHandler);
+    document.getElementById("logoutBtn")?.addEventListener("click", logout);
+
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const toggleSidebar = () => sidebar?.classList.toggle("collapsed");
+    sidebarToggle?.addEventListener("click", toggleSidebar);
+
+    const notificationsBell = document.getElementById("notificationsBell");
+    const notificationsModal = document.getElementById("notificationsModal");
+    const notificationsClose = document.getElementById("notificationsModalClose");
+    const openNotifications = () => notificationsModal?.classList.add("show");
+    const closeNotifications = () => notificationsModal?.classList.remove("show");
+    notificationsBell?.addEventListener("click", openNotifications);
+    notificationsClose?.addEventListener("click", closeNotifications);
+    notificationsModal?.addEventListener("click", (event) => {
+      if (event.target === notificationsModal) closeNotifications();
+    });
+
+    const profileTrigger = document.querySelector(".user-trigger");
+    const openProfile = () => showPage("profile");
+    profileTrigger?.addEventListener("click", openProfile);
+
+    applyRoleVisibility("");
+    loginScreen.style.display = "";
+    appShell.style.display = "none";
+
+    const cleanups = [
+      mountModule("page-reservation", FacilityReservationModule),
+      mountModule("page-visitor", VisitorManagementModule),
+      mountModule("page-contract", ContractManagementModule),
+      mountModule("page-legal", LegalManagementModule),
+      mountModule("page-document", DocumentManagementModule),
+      mountModule("page-hr-document", HrDocumentManagementModule),
+      mountModule("page-compliance", RecordsComplianceModule),
+      mountModule("page-reports", ReportsModule),
+      mountModule("page-profile", ProfileModule),
+    ];
+
+    return () => {
+      form?.removeEventListener("submit", login);
+      document.removeEventListener("click", clickHandler);
+      sidebarToggle?.removeEventListener("click", toggleSidebar);
+      notificationsBell?.removeEventListener("click", openNotifications);
+      notificationsClose?.removeEventListener("click", closeNotifications);
+      profileTrigger?.removeEventListener("click", openProfile);
+      cleanups.forEach((cleanup) => cleanup());
+    };
   }, [html]);
 
-  // Step 3: mount the real React Facility Reservation module into
-  // #page-reservation. This replaces the legacy markup/behavior for that
-  // section only; sidebar navigation still shows/hides the section by
-  // toggling "active-view" on it, same as before.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-reservation");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<FacilityReservationModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 4: same handoff, this time for the Visitor Management module into
-  // #page-visitor.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-visitor");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<VisitorManagementModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 5: same handoff, this time for the Contract Management module
-  // into #page-contract.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-contract");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<ContractManagementModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 6: same handoff, this time for the Legal Management module into
-  // #page-legal.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-legal");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<LegalManagementModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 7: same handoff, this time for the Admin Document Management
-  // module into #page-document.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-document");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<DocumentManagementModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 8: same handoff, this time for the HR Document Management module
-  // into #page-hr-document.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-hr-document");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<HrDocumentManagementModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 9: same handoff, this time for the Records & Compliance module
-  // into #page-compliance.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-compliance");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<RecordsComplianceModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 10: same handoff, this time for the Reports module into
-  // #page-reports.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-reports");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<ReportsModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  // Step 11: same handoff, this time for the User Profile module into
-  // #page-profile.
-  useEffect(() => {
-    if (!legacyReady) return undefined;
-    const container = document.getElementById("page-profile");
-    if (!container) return undefined;
-
-    const root = createRoot(container);
-    root.render(<ProfileModule />);
-    return () => root.unmount();
-  }, [legacyReady]);
-
-  if (html === null) {
-    return null;
-  }
-
-  // dangerouslySetInnerHTML is intentional: this markup is our own static
-  // asset (not user input), and the legacy script depends on it being real
-  // DOM (not JSX-managed) since it manipulates elements directly by id/
-  // class. #page-reservation inside it is handed off to React in step 3
-  // above.
+  if (html === null) return null;
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

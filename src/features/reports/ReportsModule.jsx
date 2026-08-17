@@ -9,7 +9,7 @@ export default function ReportsModule() {
   const [activeSubtab, setActiveSubtab] = useState("reports-visitor");
 
   // Bridge: the left sidebar's submenu buttons (outside this component,
-  // rendered by the legacy shell markup) are the entry points for switching
+  // rendered by the 
   // sub-tabs — same pattern as Legal Management and Facility Reservation.
   // Reports-legal and reports-document are admin-only in the sidebar
   // (data-role="admin" on those two buttons), so an HR user never sees a
