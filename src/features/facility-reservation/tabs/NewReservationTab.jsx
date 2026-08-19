@@ -5,9 +5,8 @@ const emptyForm = {
   applicant: "",
   department: "",
   facilityId: "",
-  date: "",
-  time: "",
-  endTime: "",
+  startDateTime: "",
+  endDateTime: "",
   participants: "",
   purpose: "",
   remarks: "",
@@ -22,11 +21,7 @@ export default function NewReservationTab({
   onDone,
 }) {
   const { user } = useAuth();
-  
-  console.log("AUTH USER:", user);
-  console.log("STORED USER:", localStorage.getItem("ismers_user"));
-  console.log("STORED TOKEN:", localStorage.getItem("ismers_token"));
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
   const isEditing =
@@ -42,6 +37,15 @@ export default function NewReservationTab({
         setForm({
           ...emptyForm,
           ...item,
+          facilityId: String(item.facilityId || ""),
+          startDateTime:
+            item.date && item.time
+              ? `${item.date}T${String(item.time).slice(0, 5)}`
+              : "",
+          endDateTime:
+            item.date && item.endTime
+              ? `${item.date}T${String(item.endTime).slice(0, 5)}`
+              : "",
           applicant: user?.name || item.applicant || "",
         });
       }
@@ -53,12 +57,11 @@ export default function NewReservationTab({
       setForm({
         ...emptyForm,
         applicant: user?.name || "",
-        facilityId: prefilled?.id
-          ? String(prefilled.id)
-          : "",
+        facilityId: prefilled?.id ? String(prefilled.id) : "",
       });
     }
   }, [
+    isEditing,
     editingIndex,
     prefillFacility,
     facilities,
@@ -75,12 +78,34 @@ export default function NewReservationTab({
 
   async function handleSubmit(e) {
     e.preventDefault();
+    
+    const [date, time] = form.startDateTime.split("T");
+    const [endDate, endTime] = form.endDateTime.split("T");
+
+    if (date !== endDate) {
+      alert("Start Date & Time and End Date & Time must be on the same date.");
+      return;
+    }
+
+    if (form.endDateTime <= form.startDateTime) {
+      alert("End Date & Time must be later than Start Date & Time.");
+      return;
+    }
+
+    const reservationFields = {
+      ...form,
+      date,
+      time,
+      endTime,
+    };
 
     try {
+      setIsSubmitting(true);
+
       if (isEditing) {
-        await actions.update(editingIndex, form);
+        await actions.update(editingIndex, reservationFields);
       } else {
-        await actions.add(form);
+        await actions.add(reservationFields);
       }
 
       setForm({
@@ -91,6 +116,8 @@ export default function NewReservationTab({
       onDone();
     } catch (error) {
       // useReservations already handles the error message.
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -177,57 +204,35 @@ export default function NewReservationTab({
           </select>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="resDate">
-            Reservation Date
-          </label>
-
-          <input
-            type="date"
-            id="resDate"
-            required
-            value={form.date}
-            onChange={(e) =>
-              updateField("date", e.target.value)
-            }
-          />
-        </div>
-
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="resTime">
-              Start Time
+            <label htmlFor="resStartDateTime">
+              Start Date & Time
             </label>
 
             <input
-              type="time"
-              id="resTime"
+              type="datetime-local"
+              id="resStartDateTime"
               required
-              value={form.time}
+              value={form.startDateTime}
               onChange={(e) =>
-                updateField(
-                  "time",
-                  e.target.value
-                )
+                updateField("startDateTime", e.target.value)
               }
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="resEndTime">
-              End Time
+            <label htmlFor="resEndDateTime">
+              End Date & Time
             </label>
 
             <input
-              type="time"
-              id="resEndTime"
+              type="datetime-local"
+              id="resEndDateTime"
               required
-              value={form.endTime}
+              value={form.endDateTime}
               onChange={(e) =>
-                updateField(
-                  "endTime",
-                  e.target.value
-                )
+                updateField("endDateTime", e.target.value)
               }
             />
           </div>
@@ -295,10 +300,15 @@ export default function NewReservationTab({
         <button
           type="submit"
           className="btn btn-primary"
+          disabled={isSubmitting}
         >
-          {isEditing
-            ? "Save Changes"
-            : "Submit Reservation Request"}
+          {isSubmitting
+            ? isEditing
+              ? "Saving Changes..."
+              : "Submitting..."
+            : isEditing
+              ? "Save Changes"
+              : "Submit Reservation Request"}
         </button>
       </form>
     </div>

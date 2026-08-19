@@ -16,7 +16,13 @@ class ReservationController extends Controller
     {
         $reservations = Reservation::with(['user', 'facility'])
             ->latest()
-            ->get();
+            ->get()
+            ->map(function ($reservation) {
+                return [
+                    ...$reservation->toArray(),
+                    'created_at' => $reservation->created_at,
+                ];
+            });
 
         return response()->json($reservations);
     }
@@ -146,6 +152,43 @@ class ReservationController extends Controller
             ], 403);
         }
 
+        // Admin status update: Approve or Reject
+        if ($request->has('status') && $request->keys() === ['status', 'rejection_reason']
+            || $request->has('status') && $request->keys() === ['status']) {
+
+            if ($user->role !== 'admin') {
+                return response()->json([
+                    'message' => 'Only Admin users can approve or reject reservations.',
+                ], 403);
+            }
+
+            $validated = $request->validate([
+                'status' => [
+                    'required',
+                    'in:Pending,Approved,Rejected',
+                ],
+                'rejection_reason' => [
+                    'nullable',
+                    'string',
+                    'required_if:status,Rejected',
+                ],
+            ]);
+
+            $reservation->update([
+                'status' => $validated['status'],
+                'rejection_reason' =>
+                    $validated['status'] === 'Rejected'
+                        ? $validated['rejection_reason']
+                        : null,
+            ]);
+
+            return response()->json([
+                'message' => 'Reservation status updated successfully.',
+                'data' => $reservation->fresh()->load(['user', 'facility']),
+            ]);
+        }
+
+        // HR/Admin reservation details update
         $validated = $request->validate([
             'facility_id' => [
                 'required',
@@ -191,7 +234,6 @@ class ReservationController extends Controller
             ], 422);
         }
 
-        // Check facility capacity
         if (
             $validated['participants'] !== null &&
             $validated['participants'] > $facility->capacity
@@ -201,8 +243,6 @@ class ReservationController extends Controller
             ], 422);
         }
 
-        // Check overlapping reservations.
-        // Exclude the reservation currently being edited.
         $overlappingReservation = Reservation::where('facility_id', $facility->id)
             ->where('date', $validated['date'])
             ->where('id', '!=', $reservation->id)
@@ -234,33 +274,39 @@ class ReservationController extends Controller
             'data' => $reservation->fresh()->load(['user', 'facility']),
         ]);
     }
-
     /**
-     * Remove the specified reservation.
+     * Cancel the specified reservation.
      */
     public function destroy(Request $request, Reservation $reservation)
     {
         $user = $request->user();
 
-        if (!$user || !in_array($user->role, ['hr', 'admin'])) {
+        if (!$user || $user->role !== 'hr') {
             return response()->json([
-                'message' => 'You are not authorized to archive reservations.',
+                'message' => 'Only HR users can cancel reservations.',
             ], 403);
         }
 
-        // HR can only archive their own reservations.
-        if ($user->role === 'hr' && $reservation->user_id !== $user->id) {
+        // HR can only cancel their own reservations.
+        if ($reservation->user_id !== $user->id) {
             return response()->json([
-                'message' => 'You can only archive your own reservations.',
+                'message' => 'You can only cancel your own reservations.',
             ], 403);
+        }
+
+        // Only Pending or Approved reservations can be cancelled.
+        if (!in_array($reservation->status, ['Pending', 'Approved'])) {
+            return response()->json([
+                'message' => 'Only Pending or Approved reservations can be cancelled.',
+            ], 422);
         }
 
         $reservation->update([
-            'status' => 'Archived',
+            'status' => 'Cancelled',
         ]);
 
         return response()->json([
-            'message' => 'Reservation archived successfully.',
+            'message' => 'Reservation cancelled successfully.',
             'data' => $reservation->fresh()->load(['user', 'facility']),
         ]);
     }

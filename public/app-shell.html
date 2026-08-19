@@ -48,7 +48,7 @@
         <button type="submit" class="btn btn-primary" style="width:100%;">Log In</button>
       </form>
       <p class="login-hint" id="loginHint">Demo credentials 
-         | hr@test.com / password | admin@test.com / admin123 | maintenance@test.com / maint123
+         | hr@test.com / hr123 | admin@test.com / admin123 | maintenance@test.com / maint123
       </p>
     </div>
   </div>
@@ -88,11 +88,10 @@
           <span class="dropdown-arrow lbl">▾</span>
         </button>
         <div class="menu-submenu" id="submenu-reservation">
-          <button class="submenu-item" data-target="reservation" data-subtab="res-list">Facility List</button>
-          <button class="submenu-item" data-target="reservation" data-subtab="res-calendar">Reservation Calendar</button>
+          
           <button class="submenu-item" data-target="reservation" data-subtab="res-new" data-role="hr">New Reservation</button>
-          <button class="submenu-item" data-target="reservation" data-subtab="res-bookings">Bookings</button>
-          <button class="submenu-item" data-target="reservation" data-subtab="res-availability">Availability</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-calendar">Reservation Calendar</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-bookings" data-role="admin">Reservation Bookings</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-facilities" data-role="admin hr">Manage Facilities</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-maintenance">Maintenance</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-joborders" data-role="admin hr">Job Orders</button>
@@ -118,6 +117,7 @@
         <div class="menu-submenu" id="submenu-visitor">
           <button class="submenu-item" data-target="visitor" data-subtab="vis-registration" data-role="hr">Visitor Registration</button>
           <button class="submenu-item" data-target="visitor" data-subtab="vis-list">Visitor List</button>
+          <button class="submenu-item" data-target="visitor" data-subtab="vis-cards">Visitor Cards</button>
         </div>
       </div>
 

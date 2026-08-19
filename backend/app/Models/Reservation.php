@@ -18,6 +18,7 @@ class Reservation extends Model
         'purpose',
         'remarks',
         'status',
+        'rejection_reason',
     ];
 
     protected $casts = [

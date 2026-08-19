@@ -5,6 +5,7 @@ function transformReservation(reservation) {
   return {
     id: reservation.id,
     userId: reservation.user_id,
+    created_at: reservation.created_at,
 
     applicant: reservation.user?.name || "",
     department: reservation.user?.department || "",
@@ -24,6 +25,7 @@ function transformReservation(reservation) {
     remarks: reservation.remarks || "",
 
     status: reservation.status || "Pending",
+    rejectionReason: reservation.rejection_reason || "",
   };
 }
 
@@ -144,11 +146,19 @@ export function useReservations() {
     }
   };
 
-  const setStatus = async (id, status) => {
+  const setStatus = async (id, status, rejectionReason = null) => {
     try {
+      const payload = {
+        status,
+      };
+
+      if (status === "Rejected") {
+        payload.rejection_reason = rejectionReason;
+      }
+
       const response = await api.put(
         `/reservations/${id}`,
-        { status }
+        payload
       );
 
       const updatedReservation = transformReservation(

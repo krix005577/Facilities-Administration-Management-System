@@ -1,23 +1,117 @@
 import { useMemo, useState } from "react";
 import { formatDisplayDate, todayStr } from "../utils.js";
 
-export default function CalendarTab({ reservations }) {
+function toLocalDateString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function hasConflict(reservation, dateReservations) {
+  return dateReservations.some((other) => {
+    if (other.id === reservation.id) return false;
+
+    if (other.facility !== reservation.facility) return false;
+    if (other.date !== reservation.date) return false;
+
+    return timesOverlap(
+      reservation.time,
+      reservation.endTime,
+      other.time,
+      other.endTime
+    );
+  });
+}
+
+function timesOverlap(startA, endA, startB, endB) {
+  if (!startA || !startB) return false;
+
+  const aStart = startA;
+  const aEnd = endA || startA;
+  const bStart = startB;
+  const bEnd = endB || startB;
+
+  return aStart < bEnd && bStart < aEnd;
+}
+
+export default function CalendarTab({ reservations, actions, onEdit }) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [statusFilter, setStatusFilter] = useState("");
+  const [facilityFilter, setFacilityFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
+  const facilityOptions = useMemo(() => {
+    return [...new Set(
+      reservations
+        .map((r) => r.facility)
+        .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b));
+  }, [reservations]);
+  const monthNames = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   // Filter reservations based on status
   const filteredReservations = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
     return reservations
       .filter((r) => r.status !== "Rejected")
       .filter((r) => !statusFilter || r.status === statusFilter)
-      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  }, [reservations, statusFilter]);
+      .filter((r) => !facilityFilter || r.facility === facilityFilter)
+      .filter((r) => {
+        if (!query) return true;
+
+        return [
+          r.id,
+          r.facility,
+          r.applicant,
+          r.department,
+        ]
+          .filter(Boolean)
+          .some((value) =>
+            String(value).toLowerCase().includes(query)
+          );
+      })
+      .sort((a, b) =>
+        (a.date + a.time).localeCompare(b.date + b.time)
+      );
+  }, [reservations, statusFilter, facilityFilter, searchQuery]);
 
   // Get reservations for a specific date
   const getReservationsForDate = (date) => {
-    const dateStr = date.toISOString().split("T")[0];
+    const dateStr = toLocalDateString(date);
     return filteredReservations.filter((r) => r.date === dateStr);
+  };
+
+  const hasConflict = (reservation, dateReservations) => {
+    return dateReservations.some((other) => {
+      if (other.id === reservation.id) return false;
+
+      if (other.facility !== reservation.facility) return false;
+      if (other.date !== reservation.date) return false;
+
+      return timesOverlap(
+        reservation.time,
+        reservation.endTime,
+        other.time,
+        other.endTime
+      );
+    });
   };
 
   // Get current month/year data
@@ -48,13 +142,36 @@ export default function CalendarTab({ reservations }) {
     setSelectedDate(null);
   };
 
-  const handleToday = () => {
-    setCurrentDate(new Date());
-    setSelectedDate(new Date());
+  const handleMonthChange = (e) => {
+    const newMonth = Number(e.target.value);
+
+    setCurrentDate(new Date(year, newMonth, 1));
+    setSelectedDate(null);
   };
 
+  const handleYearChange = (e) => {
+    const newYear = Number(e.target.value);
+
+    setCurrentDate(new Date(newYear, month, 1));
+    setSelectedDate(null);
+  };
+
+  const handleToday = () => {
+    const today = new Date();
+
+    setCurrentDate(today);
+    setSelectedDate(today);
+  };
+
+  const currentYear = new Date().getFullYear();
+
+  const yearOptions = Array.from(
+    { length: 11 },
+    (_, index) => currentYear - 5 + index
+  );
+
   // Get selected date reservations
-  const selectedDateStr = selectedDate ? selectedDate.toISOString().split("T")[0] : null;
+  // const selectedDateStr = selectedDate ? selectedDate.toISOString().split("T")[0] : null; will check
   const selectedReservations = selectedDate ? getReservationsForDate(selectedDate) : [];
 
   const isToday = (date) => {
@@ -66,12 +183,6 @@ export default function CalendarTab({ reservations }) {
     );
   };
 
-  const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
-
-  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   return (
     <div className="card-panel">
@@ -80,7 +191,31 @@ export default function CalendarTab({ reservations }) {
         View and manage facility reservations in calendar format.
       </p>
 
-      <div className="toolbar-row" style={{ marginBottom: 16, display: "flex", gap: 12, alignItems: "center" }}>
+      <div
+        className="toolbar-row"
+        style={{
+          marginBottom: 16,
+          display: "flex",
+          gap: 12,
+          alignItems: "center",
+          flexWrap: "wrap",
+        }}
+      >
+        <div
+          className="search-box"
+          style={{
+            flex: "1 1 280px",
+            maxWidth: 420,
+          }}
+        >
+          <input
+            type="text"
+            placeholder="Search facility, applicant, department, or ID..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
         <select
           className="category-select"
           value={statusFilter}
@@ -90,63 +225,157 @@ export default function CalendarTab({ reservations }) {
           <option value="Approved">Approved</option>
           <option value="Pending">Pending</option>
         </select>
-        <button
-          onClick={handleToday}
-          style={{
-            padding: "8px 16px",
-            backgroundColor: "var(--primary-color)",
-            color: "white",
-            border: "none",
-            borderRadius: 4,
-            cursor: "pointer",
-            fontSize: 14,
-            fontWeight: 500
-          }}
+        <select
+          className="category-select"
+          value={facilityFilter}
+          onChange={(e) => setFacilityFilter(e.target.value)}
         >
-          Today
-        </button>
+          <option value="">All Facilities</option>
+
+          {facilityOptions.map((facility) => (
+            <option key={facility} value={facility}>
+              {facility}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+      {(searchQuery || statusFilter || facilityFilter) && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            marginBottom: 16,
+            fontSize: 12,
+            color: "var(--text-muted)",
+          }}
+        >
+          <span>
+            Showing {filteredReservations.length} matching reservation
+            {filteredReservations.length !== 1 ? "s" : ""}
+          </span>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              setSearchQuery("");
+              setStatusFilter("");
+              setFacilityFilter("");
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
+      <div
+        className="reservation-calendar-layout"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+          gap: 24,
+        }}
+      >
         {/* Calendar Grid */}
         <div>
-          {/* Month/Year Header */}
-          <div style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 20,
-            paddingBottom: 12,
-            borderBottom: "1px solid var(--border-color)"
-          }}>
+          {/* Month / Year Navigation */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              marginBottom: 20,
+              paddingBottom: 12,
+              borderBottom: "1px solid var(--border-color)",
+              flexWrap: "wrap",
+            }}
+          >
             <button
+              type="button"
               onClick={handlePrevMonth}
+              title="Previous month"
               style={{
                 backgroundColor: "transparent",
                 border: "1px solid var(--border-color)",
                 padding: "8px 12px",
-                borderRadius: 4,
+                borderRadius: 6,
                 cursor: "pointer",
-                fontSize: 14
+                fontSize: 18,
+                lineHeight: 1,
               }}
             >
-              ← Previous
+              ‹
             </button>
-            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
-              {monthNames[month]} {year}
-            </h3>
+
+            <select
+              value={month}
+              onChange={handleMonthChange}
+              aria-label="Select month"
+              style={{
+                border: "1px solid var(--border-color)",
+                borderRadius: 6,
+                padding: "8px 12px",
+                fontSize: 15,
+                fontWeight: 600,
+                background: "var(--surface-color, white)",
+                cursor: "pointer",
+              }}
+            >
+              {monthNames.map((name, index) => (
+                <option key={name} value={index}>
+                  {name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={year}
+              onChange={handleYearChange}
+              aria-label="Select year"
+              style={{
+                border: "1px solid var(--border-color)",
+                borderRadius: 6,
+                padding: "8px 12px",
+                fontSize: 15,
+                fontWeight: 600,
+                background: "var(--surface-color, white)",
+                cursor: "pointer",
+              }}
+            >
+              {yearOptions.map((optionYear) => (
+                <option key={optionYear} value={optionYear}>
+                  {optionYear}
+                </option>
+              ))}
+            </select>
+
             <button
+              type="button"
               onClick={handleNextMonth}
+              title="Next month"
               style={{
                 backgroundColor: "transparent",
                 border: "1px solid var(--border-color)",
                 padding: "8px 12px",
-                borderRadius: 4,
+                borderRadius: 6,
                 cursor: "pointer",
-                fontSize: 14
+                fontSize: 18,
+                lineHeight: 1,
               }}
             >
-              Next →
+              ›
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToday}
+              className="btn btn-primary btn-sm"
+              style={{ marginLeft: 4 }}
+            >
+              Today
             </button>
           </div>
 
@@ -185,6 +414,8 @@ export default function CalendarTab({ reservations }) {
               }
 
               const reservations = getReservationsForDate(date);
+              const reservationCount = reservations.length;
+
               const isSelected = selectedDate && 
                 date.getDate() === selectedDate.getDate() &&
                 date.getMonth() === selectedDate.getMonth() &&
@@ -195,9 +426,24 @@ export default function CalendarTab({ reservations }) {
                 <div
                   key={date.toISOString()}
                   onClick={() => setSelectedDate(date)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedDate(date);
+                    }
+                  }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`View reservations for ${date.toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}`}
                   style={{
                     minHeight: 100,
                     padding: 8,
+                    minWidth: 0,
+                    overflow: "hidden",
                     border: isSelected ? "2px solid var(--primary-color)" : "1px solid var(--border-color)",
                     borderRadius: 6,
                     backgroundColor: isSelected ? "rgba(var(--primary-rgb), 0.05)" : isTodayDate ? "rgba(76, 175, 80, 0.05)" : "transparent",
@@ -219,21 +465,52 @@ export default function CalendarTab({ reservations }) {
                     }
                   }}
                 >
-                  <div style={{
-                    fontWeight: isTodayDate ? 700 : 500,
-                    fontSize: 14,
-                    color: isTodayDate ? "var(--primary-color)" : "var(--text-primary)",
-                    marginBottom: 6
-                  }}>
-                    {date.getDate()}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: 6,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontWeight: isTodayDate ? 700 : 500,
+                        fontSize: 14,
+                        color: isTodayDate
+                          ? "var(--primary-color)"
+                          : "var(--text-primary)",
+                      }}
+                    >
+                      {date.getDate()}
+                    </div>
+
+                    {reservationCount > 0 && (
+                      <span
+                        style={{
+                          fontSize: 10,
+                          padding: "2px 6px",
+                          borderRadius: 10,
+                          backgroundColor: "var(--primary-color)",
+                          color: "white",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {reservationCount}
+                      </span>
+                    )}
                   </div>
                   <div style={{ flex: 1, overflow: "auto" }}>
-                    {reservations.slice(0, 2).map((r, i) => (
-                      <div
-                        key={i}
-                        style={{
+                    {reservations.slice(0, 2).map((r, i) => {
+                      const conflict = hasConflict(r, reservations);
+
+                      return (
+                        <div
+                          key={i}
+                          style={{
                           fontSize: 11,
                           padding: "4px 6px",
+                          maxWidth: "100%",
                           marginBottom: 2,
                           borderRadius: 3,
                           backgroundColor: r.status === "Approved" ? "rgba(76, 175, 80, 0.15)" : "rgba(255, 152, 0, 0.15)",
@@ -246,16 +523,42 @@ export default function CalendarTab({ reservations }) {
                         title={`${r.facility} - ${r.time}`}
                       >
                         {r.facility}
+                        {conflict && (
+                          <span
+                            style={{
+                              marginLeft: 4,
+                              fontSize: 9,
+                              fontWeight: 700,
+                              color: "#dc3545",
+                            }}
+                          >
+                            ⚠ Conflict
+                          </span>
+                        )}
                       </div>
-                    ))}
+                        );
+                    })}
                     {reservations.length > 2 && (
-                      <div style={{
-                        fontSize: 10,
-                        color: "var(--text-muted)",
-                        marginTop: 2
-                      }}>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedDate(date);
+                        }}
+                        style={{
+                          border: "none",
+                          background: "transparent",
+                          padding: 0,
+                          marginTop: 2,
+                          fontSize: 10,
+                          color: "var(--primary-color)",
+                          cursor: "pointer",
+                          fontWeight: 600,
+                          textAlign: "left",
+                        }}
+                      >
                         +{reservations.length - 2} more
-                      </div>
+                      </button>
                     )}
                   </div>
                 </div>
@@ -289,14 +592,23 @@ export default function CalendarTab({ reservations }) {
                 </p>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  {selectedReservations.map((r, idx) => (
+                  {selectedReservations.map((r, idx) => {
+                    const conflict = hasConflict(r, selectedReservations);
+
+                    return (
                     <div
                       key={idx}
                       style={{
                         padding: 12,
-                        border: "1px solid var(--border-color)",
                         borderRadius: 6,
-                        backgroundColor: r.status === "Approved" ? "rgba(76, 175, 80, 0.05)" : "rgba(255, 152, 0, 0.05)"
+                        border: conflict
+                          ? "1px solid #dc3545"
+                          : "1px solid var(--border-color)",
+                        backgroundColor: conflict
+                          ? "rgba(220, 53, 69, 0.15)"
+                          : r.status === "Approved"
+                            ? "rgba(76, 175, 80, 0.15)"
+                            : "rgba(255, 152, 0, 0.15)",
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 8 }}>
@@ -307,21 +619,111 @@ export default function CalendarTab({ reservations }) {
                           {r.status}
                         </span>
                       </div>
-                      <div style={{ fontSize: 13, color: "var(--text-primary)", marginBottom: 4 }}>
-                        <strong>Time:</strong> {r.time}{r.endTime ? ` - ${r.endTime}` : ""}
+                      <div style={{ display: "grid", gap: 6, fontSize: 12, color: "var(--text-muted)" }}>
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Reservation ID:</strong>{" "}
+                        #{r.id}
                       </div>
-                      {r.purpose && (
-                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                          <strong>Purpose:</strong> {r.purpose}
-                        </div>
-                      )}
-                      {r.contact && (
-                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                          <strong>Contact:</strong> {r.contact}
-                        </div>
-                      )}
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Requested By:</strong>{" "}
+                        {r.applicant || "N/A"}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Department:</strong>{" "}
+                        {r.department || "N/A"}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Facility:</strong>{" "}
+                        {r.facility || "N/A"}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Date:</strong>{" "}
+                        {r.date || "N/A"}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Time:</strong>{" "}
+                        {r.time || "N/A"}{r.endTime ? ` - ${r.endTime}` : ""}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Participants:</strong>{" "}
+                        {r.participants || "N/A"}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Purpose:</strong>{" "}
+                        {r.purpose || "N/A"}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Remarks:</strong>{" "}
+                        {r.remarks || "None"}
+                      </div>
+
+                      <div>
+                        <strong style={{ color: "var(--text-primary)" }}>Status:</strong>{" "}
+                        {r.status || "Pending"}
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 8,
+                          marginTop: 14,
+                          paddingTop: 12,
+                          borderTop: "1px solid var(--border-color)",
+                        }}
+                      >
+                        {r.status === "Pending" && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => onEdit(r.id)}
+                          >
+                            Edit
+                          </button>
+                        )}
+
+                        {(r.status === "Pending" || r.status === "Approved") && (
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={async () => {
+                              const confirmed = window.confirm(
+                                `Cancel reservation for ${r.facility} on ${r.date}?`
+                              );
+
+                              if (confirmed) {
+                                try {
+                                  await actions.remove(r.id);
+                                } catch (error) {
+                                  // The error message is already handled in useReservations.js
+                                }
+                              }
+                            }}
+                          >
+                            Cancel Reservation
+                          </button>
+                        )}
+
+                        {!["Pending", "Approved"].includes(r.status) && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setSelectedReservation(r)}
+                          >
+                            View Details
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  ))}
+                    </div>
+                  );
+                })}
                 </div>
               )}
             </>

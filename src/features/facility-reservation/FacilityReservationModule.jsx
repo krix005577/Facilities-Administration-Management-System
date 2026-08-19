@@ -6,15 +6,13 @@ import { useJobOrders } from "./useJobOrders.js";
 import { useJobNotifications } from "./useJobNotifications.js";
 import { useCurrentStaff } from "./useCurrentStaff.js";
 import { useFacilities } from "./useFacilities.js";
-import FacilityListTab from "./tabs/FacilityListTab.jsx";
 import CalendarTab from "./tabs/CalendarTab.jsx";
 import NewReservationTab from "./tabs/NewReservationTab.jsx";
-import BookingsTab from "./tabs/BookingsTab.jsx";
-import AvailabilityTab from "./tabs/AvailabilityTab.jsx";
 import FacilitiesManagementTab from "./tabs/FacilitiesManagementTab.jsx";
 import MaintenanceTab from "./tabs/MaintenanceTab.jsx";
 import JobOrdersTab from "./tabs/JobOrdersTab.jsx";
 import HistoryTab from "./tabs/HistoryTab.jsx";
+import BookingsTab from "./tabs/BookingsTab.jsx";
 import { ROLE_KEY } from "./constants.js";
 
 function readRole() {
@@ -26,11 +24,22 @@ export default function FacilityReservationModule() {
   // sidebar (see app-shell.html) — their only entry point into this
   // component is the standalone "Job Orders" link, so they should always
   // land on res-joborders rather than the default list view.
-  const [activeSubtab, setActiveSubtab] = useState(() =>
-    readRole() === "maintenance_staff" ? "res-joborders" : "res-list"
-  );
+  const [activeSubtab, setActiveSubtab] = useState(() => {
+  const role = readRole();
+
+  if (role === "maintenance_staff") {
+    return "res-joborders";
+  }
+
+  if (role === "admin") {
+    return "res-facilities";
+  }
+
+  return "res-new";
+});
   const [editingIndex, setEditingIndex] = useState(null);
   const [prefillFacility, setPrefillFacility] = useState(null);
+  const [toast, setToast] = useState(null);
 
   const role = useCurrentRole();
   const isAdmin = role === "admin";
@@ -38,17 +47,22 @@ export default function FacilityReservationModule() {
   const isMaintenanceStaff = role === "maintenance_staff";
 
   const [reservations, reservationActions] = useReservations();
+  const { loading: reservationsLoading } = reservationActions;
+  const pendingReservationCount = reservations.filter(
+    (reservation) => reservation.status === "Pending"
+  ).length;
   const [maintenance, maintenanceActions] = useMaintenance();
   const [jobOrders, jobOrderActions] = useJobOrders();
   const [notifications, notificationActions] = useJobNotifications();
   const [currentStaff, setCurrentStaff] = useCurrentStaff();
   const [facilities, facilitiesActions] = useFacilities();
 
-  // Admin is monitoring-only here — if a role switch leaves "New
-  // Reservation" selected, fall back to the list, same as the legacy
-  // applyRole() did.
+  // Admin cannot create reservations. If a role switch leaves
+  // "New Reservation" selected, move to Facilities Management.
   useEffect(() => {
-    if (isAdmin && activeSubtab === "res-new") setActiveSubtab("res-list");
+    if (isAdmin && activeSubtab === "res-new") {
+      setActiveSubtab("res-facilities");
+    }
   }, [isAdmin, activeSubtab]);
 
   // Maintenance staff only has Job Orders in this module now — if a role
@@ -65,38 +79,168 @@ export default function FacilityReservationModule() {
   // switching sub-tabs. Listening for their clicks keeps that nav working
   // without this module needing to reach into the legacy script.
   useEffect(() => {
-    const buttons = document.querySelectorAll('.submenu-item[data-target="reservation"]');
-    function handleClick(e) {
-      const subtab = e.currentTarget.getAttribute("data-subtab");
-      if (subtab) {
-        setEditingIndex(null);
-        setPrefillFacility(null);
-        setActiveSubtab(subtab);
-      }
-    }
-    buttons.forEach((b) => b.addEventListener("click", handleClick));
-    return () => buttons.forEach((b) => b.removeEventListener("click", handleClick));
-  }, []);
+  const buttons = document.querySelectorAll(
+    '.submenu-item[data-target="reservation"]'
+  );
 
-  function handleReserve(facilityName) {
+  function handleClick(e) {
+    const subtab = e.currentTarget.getAttribute("data-subtab");
+
+    if (subtab) {
+      setEditingIndex(null);
+      setPrefillFacility(null);
+      setActiveSubtab(subtab);
+    }
+  }
+
+  buttons.forEach((b) => b.addEventListener("click", handleClick));
+
+  return () =>
+    buttons.forEach((b) =>
+      b.removeEventListener("click", handleClick)
+    );
+}, []);
+
+// ITO ANG BAGONG USEEFFECT
+useEffect(() => {
+  const reservationMenu = document.querySelector(
+    '.menu-dropdown[data-role="admin hr"] .menu-item[data-target="reservation"]'
+  );
+
+  const bookingsMenu = document.querySelector(
+    '.submenu-item[data-target="reservation"][data-subtab="res-bookings"]'
+  );
+
+  if (!reservationMenu || !bookingsMenu) return;
+
+  const label = reservationMenu.querySelector(".dropdown-label");
+
+  if (!label) return;
+
+  function updateBadge() {
+    const dropdown = reservationMenu.closest(".menu-dropdown");
+
+    const isExpanded =
+      dropdown?.classList.contains("open");
+
+    label
+      .querySelector(".reservation-pending-dot")
+      ?.remove();
+
+    bookingsMenu
+      .querySelector(".reservation-pending-badge")
+      ?.remove();
+
+    if (pendingReservationCount <= 0) return;
+
+    const message = `${pendingReservationCount} ${
+      pendingReservationCount === 1
+        ? "reservation"
+        : "reservations"
+    } awaiting approval`;
+
+    if (isExpanded) {
+      const badge = document.createElement("span");
+
+      badge.className = "reservation-pending-badge";
+      badge.textContent = pendingReservationCount;
+      badge.title = message;
+
+      bookingsMenu.appendChild(badge);
+    } else {
+      const dot = document.createElement("span");
+
+      dot.className = "reservation-pending-dot";
+      dot.title = message;
+
+      label.appendChild(dot);
+    }
+  }
+
+  updateBadge();
+
+  reservationMenu.addEventListener("click", updateBadge);
+
+  const dropdown = reservationMenu.closest(".menu-dropdown");
+
+  const observer = new MutationObserver(() => {
+    updateBadge();
+  });
+
+  if (dropdown) {
+    observer.observe(dropdown, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  }
+
+  return () => {
+    reservationMenu.removeEventListener(
+      "click",
+      updateBadge
+    );
+
+    observer.disconnect();
+  };
+}, [pendingReservationCount]);
+
+  function handleFormDone() {
+    const isEditing =
+      editingIndex !== null && editingIndex !== undefined;
+
     setEditingIndex(null);
-    setPrefillFacility(facilityName);
-    setActiveSubtab("res-new");
+    setPrefillFacility(null);
+    setActiveSubtab("res-calendar");
+
+    setToast({
+      type: "success",
+      message: isEditing
+        ? "Reservation updated successfully."
+        : "Reservation submitted successfully.",
+    });
+
+    setTimeout(() => {
+      setToast(null);
+    }, 3000);
   }
 
   function handleEdit(id) {
-  setPrefillFacility(null);
-  setEditingIndex(id);
-  setActiveSubtab("res-new");
-}
+    const reservation = reservations.find((r) => r.id === id);
 
-  function handleFormDone() {
-    setEditingIndex(null);
+    if (!reservation) return;
+
+    setEditingIndex(id);
     setPrefillFacility(null);
+    setActiveSubtab("res-new");
   }
 
   return (
     <div>
+      {toast && (
+        <div
+          style={{
+            position: "fixed",
+            right: 24,
+            bottom: 24,
+            zIndex: 1100,
+            minWidth: 300,
+            maxWidth: 420,
+            padding: "14px 18px",
+            borderRadius: 8,
+            backgroundColor:
+              toast.type === "success"
+                ? "#198754"
+                : "#dc3545",
+            color: "#fff",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.2)",
+            fontSize: 14,
+            fontWeight: 500,
+          }}
+        >
+          {toast.message}
+        </div>
+      )}
+
       <div className="page-header">
         {isMaintenanceStaff ? (
           <>
@@ -111,15 +255,24 @@ export default function FacilityReservationModule() {
         )}
       </div>
 
-      {activeSubtab === "res-list" && !isMaintenanceStaff && (
-        <FacilityListTab
-          reservations={reservations}
-          maintenance={maintenance}
-          isAdmin={isAdmin}
-          onReserve={handleReserve}
-        />
-      )}
-      {activeSubtab === "res-calendar" && !isMaintenanceStaff && <CalendarTab reservations={reservations} />}
+            {activeSubtab === "res-calendar" && !isMaintenanceStaff && (
+              <CalendarTab
+                reservations={reservations}
+                actions={reservationActions}
+                onEdit={handleEdit}
+              />
+            )}
+
+            {activeSubtab === "res-bookings" && isAdmin && (
+              <BookingsTab
+                reservations={reservations}
+                actions={reservationActions}
+                isAdmin={isAdmin}
+                onEdit={handleEdit}
+                loading={reservationsLoading}
+              />
+            )}
+
       {activeSubtab === "res-new" && !isAdmin && !isMaintenanceStaff && (
         <NewReservationTab
           reservations={reservations}
@@ -130,17 +283,8 @@ export default function FacilityReservationModule() {
           onDone={handleFormDone}
         />
       )}
-      {activeSubtab === "res-bookings" && !isMaintenanceStaff && (
-        <BookingsTab
-          reservations={reservations}
-          actions={reservationActions}
-          isAdmin={isAdmin}
-          onEdit={handleEdit}
-        />
-      )}
-      {activeSubtab === "res-availability" && !isMaintenanceStaff && (
-        <AvailabilityTab reservations={reservations} maintenance={maintenance} />
-      )}
+      
+      
       {activeSubtab === "res-facilities" && (isAdmin || isHR) && (
         <FacilitiesManagementTab facilities={facilities} actions={facilitiesActions} reservations={reservations} />
       )}
@@ -166,7 +310,13 @@ export default function FacilityReservationModule() {
           setCurrentStaff={setCurrentStaff}
         />
       )}
-      {activeSubtab === "res-history" && !isMaintenanceStaff && <HistoryTab reservations={reservations} />}
+      {activeSubtab === "res-history" && !isMaintenanceStaff && (
+        <HistoryTab
+          reservations={reservations}
+          actions={reservationActions}
+          isAdmin={isAdmin}
+        />
+      )}
     </div>
   );
 }
