@@ -2273,3 +2273,594 @@ body {
 .reservation-status-row.reservation-rejected-row:hover {
   background: rgba(220, 53, 69, 0.06);
 }
+
+.reservation-row-pending {
+  background-color: rgba(255, 193, 7, 0.08);
+}
+
+/* IN USE */
+.badge-status.in-use {
+  background-color: #cff4fc;
+  color: #055160;
+  border: 1px solid #9eeaf9;
+}
+.reservation-in-use-row {
+  background-color: rgba(13, 202, 240, 0.08);
+}
+.reservation-in-use-row:hover {
+  background-color: rgba(13, 202, 240, 0.14);
+}
+
+
+
+/* New Reservation — logged-in requester summary */
+.reservation-requester-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-core);
+  background: linear-gradient(
+    135deg,
+    var(--primary-10),
+    var(--bg-card)
+  );
+}
+
+.reservation-requester-avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.reservation-requester-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reservation-requester-details span,
+.reservation-requester-details small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.reservation-requester-details strong {
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.reservation-requester-badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--primary-10);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .reservation-requester-card {
+    align-items: flex-start;
+  }
+
+  .reservation-requester-badge {
+    display: none;
+  }
+}
+
+
+
+
+/* Scalable Facility Picker */
+.selected-facility-summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-card);
+  background: var(--primary-10);
+}
+
+.selected-facility-image {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-core);
+  background: var(--primary);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.selected-facility-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.selected-facility-details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.selected-facility-details strong {
+  font-size: 13px;
+}
+
+.selected-facility-details span {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.selected-facility-details small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.select-facility-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1.5px dashed var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.select-facility-button:hover {
+  border-color: var(--primary);
+  background: var(--primary-10);
+}
+
+.select-facility-button span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.select-facility-button small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.select-facility-button-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-10);
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.facility-picker-overlay {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(17, 24, 39, 0.48);
+}
+
+.facility-picker-modal {
+  width: min(980px, 100%);
+  max-height: min(760px, 90vh);
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+}
+
+.facility-picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.facility-picker-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facility-picker-header p {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.facility-picker-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.facility-picker-close:hover {
+  background: var(--primary-10);
+  color: var(--primary);
+}
+
+.facility-picker-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.facility-picker-filters input,
+.facility-picker-filters select {
+  min-width: 0;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-core);
+  padding: 10px 12px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 12px;
+}
+
+.facility-picker-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 14px;
+  padding: 20px;
+}
+
+.facility-picker-card {
+  overflow: hidden;
+  padding: 0;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.facility-picker-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.facility-picker-card-image {
+  height: 100px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--primary), #34d399);
+  color: #fff;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.facility-picker-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.facility-picker-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+}
+
+.facility-picker-card-content strong {
+  font-size: 12.5px;
+}
+
+.facility-picker-card-content span {
+  color: var(--primary);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.facility-picker-card-content small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.facility-picker-empty {
+  grid-column: 1 / -1;
+  padding: 32px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .selected-facility-summary {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .selected-facility-summary .btn {
+    width: 100%;
+  }
+
+  .facility-picker-overlay {
+    padding: 10px;
+  }
+
+  .facility-picker-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .facility-picker-results {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+}
+
+
+/* New Reservation — form layout */
+.reservation-form-panel {
+  max-width: 1050px;
+}
+
+.reservation-form-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.reservation-form-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reservation-form-header h2 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.reservation-form-header p {
+  max-width: 600px;
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.reservation-form-status {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--primary-10);
+  border-radius: 999px;
+  background: var(--primary-10);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.reservation-form {
+  gap: 22px;
+}
+
+.reservation-form > .form-group,
+.reservation-form > .form-row {
+  margin: 0;
+}
+
+.reservation-form .btn-primary[type="submit"] {
+  align-self: flex-end;
+  min-width: 220px;
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .reservation-form-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .reservation-form-header h2 {
+    font-size: 18px;
+  }
+
+  .reservation-form .btn-primary[type="submit"] {
+    width: 100%;
+  }
+}
+
+/* New Reservation — field and label polish */
+.reservation-form .form-group {
+  gap: 8px;
+}
+
+.reservation-form .form-group > label {
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.reservation-form .form-group > label::after {
+  content: "Required";
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Optional fields use the same badge position as Required fields */
+.reservation-form .form-group:has(#resParticipants) > label::after,
+.reservation-form .form-group:has(#resRemarks) > label::after {
+  content: "Optional";
+  background: #f3f4f6;
+  color: var(--text-muted);
+}
+
+
+
+.reservation-form .form-group:has(#resStartDateTime) > label::after,
+.reservation-form .form-group:has(#resEndDateTime) > label::after {
+  display: inline-block;
+}
+
+.reservation-form input,
+.reservation-form textarea {
+  border-width: 1.5px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.02);
+}
+
+.reservation-form input {
+  min-height: 44px;
+}
+
+.reservation-form textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.reservation-form input:hover,
+.reservation-form textarea:hover {
+  border-color: #b6c2d0;
+}
+
+.reservation-form input:focus,
+.reservation-form textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-10);
+}
+
+.reservation-form .form-row {
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: #fafbfc;
+}
+
+.reservation-form .form-row .form-group {
+  margin: 0;
+}
+
+/* Reservation Calendar — month overview */
+.calendar-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.calendar-summary-card {
+  display: flex;
+  min-height: 100px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--primary);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+}
+
+.calendar-summary-card span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.calendar-summary-card strong {
+  margin: 6px 0;
+  color: var(--text-main);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.calendar-summary-card small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.calendar-summary-card.is-pending {
+  border-top-color: #f59e0b;
+}
+
+.calendar-summary-card.is-confirmed {
+  border-top-color: #2563eb;
+}
+
+.calendar-summary-card.is-completed {
+  border-top-color: #6b7280;
+}
+
+@media (max-width: 760px) {
+  .calendar-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .calendar-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

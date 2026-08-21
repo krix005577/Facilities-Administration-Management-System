@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\Facility;
+use App\Models\ReservationActivityLog;
 
 class Reservation extends Model
 {
@@ -34,5 +35,12 @@ class Reservation extends Model
     public function facility()
     {
         return $this->belongsTo(Facility::class);
+    }
+
+    public function activityLogs()
+    {
+        return $this->hasMany(ReservationActivityLog::class)
+            ->with('user')
+            ->latest();
     }
 }

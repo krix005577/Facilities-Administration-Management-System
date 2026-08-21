@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\VisitorController;
 use App\Http\Controllers\Api\PublicVisitorController;
 use App\Http\Controllers\Api\PublicVisitController;
 use App\Http\Controllers\Api\VisitorCardController;
+use App\Http\Controllers\Api\ReservationActivityLogController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -20,6 +21,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::apiResource('reservations', ReservationController::class);
+    
+    Route::get('/reservation-activity-logs', [
+        ReservationActivityLogController::class,
+        'index'
+    ]);
     
     Route::apiResource('visitors', VisitorController::class);
     Route::post('/visitors/{visitor}/check-in', [VisitorController::class, 'checkIn']);
@@ -47,3 +53,4 @@ Route::post('/public/visitor-card/{token}/check-out', [
     PublicVisitController::class,
     'checkOut',
 ]);
+

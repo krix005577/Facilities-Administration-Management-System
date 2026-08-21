@@ -2,7 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { usePager } from "../usePager.js";
 import Pager from "../Pager.jsx";
 
-export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) {
+export default function BookingsTab({
+  reservations,
+  actions,
+  isAdmin,
+  onEdit,
+  loading,
+  onActivityLogRefresh,
+}) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [dateFilter, setDateFilter] = useState("");
@@ -20,13 +27,15 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
   const filtered = useMemo(() => {
     return reservations
       .map((item, idx) => ({ item, idx }))
-      .filter(
-        ({ item }) =>
-          !search ||
-          `${item.facility} ${item.applicant} ${item.department || ""} ${item.purpose}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
-      )
+      .filter(({ item }) => {
+        const status = String(item.status || "").trim();
+
+        return (
+          status === "Pending" ||
+          status === "Approved" ||
+          status === "In Use"
+        );
+      })
       .filter(
         ({ item }) =>
           !statusFilter || item.status === statusFilter
@@ -35,11 +44,20 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
         ({ item }) =>
           !dateFilter || item.date === dateFilter
       )
+      .filter(
+        ({ item }) =>
+          !search ||
+          `${item.facility} ${item.applicant} ${
+            item.department || ""
+          } ${item.purpose}`
+            .toLowerCase()
+            .includes(search.toLowerCase())
+      )
       .sort((a, b) => {
         const statusOrder = {
           Pending: 0,
           Approved: 1,
-          Rejected: 2,
+          "In Use": 2,
         };
 
         if (sortBy === "" || sortBy === "oldest-pending") {
@@ -75,25 +93,41 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
         }
 
         if (sortBy === "soonest") {
-          const dateTimeA = `${a.item.date} ${a.item.time || "00:00"}`;
-          const dateTimeB = `${b.item.date} ${b.item.time || "00:00"}`;
+          const dateTimeA = `${a.item.date} ${
+            a.item.time || "00:00"
+          }`;
+
+          const dateTimeB = `${b.item.date} ${
+            b.item.time || "00:00"
+          }`;
 
           return dateTimeA.localeCompare(dateTimeB);
         }
 
         if (sortBy === "latest") {
-          const dateTimeA = `${a.item.date} ${a.item.time || "00:00"}`;
-          const dateTimeB = `${b.item.date} ${b.item.time || "00:00"}`;
+          const dateTimeA = `${a.item.date} ${
+            a.item.time || "00:00"
+          }`;
+
+          const dateTimeB = `${b.item.date} ${
+            b.item.time || "00:00"
+          }`;
 
           return dateTimeB.localeCompare(dateTimeA);
         }
 
         return 0;
       });
-  }, [reservations, search, statusFilter, dateFilter, sortBy]);
+  }, [
+    reservations,
+    search,
+    statusFilter,
+    dateFilter,
+    sortBy,
+  ]);
 
-  const { page, totalPages, start, setPage } = usePager(filtered.length);
-
+const { page, totalPages, start, setPage } =
+  usePager(filtered.length);
   useEffect(() => {
     setPage(1);
   }, [search, statusFilter, dateFilter, sortBy]);
@@ -185,6 +219,10 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
             : undefined
         );
 
+        if (onActivityLogRefresh) {
+          await onActivityLogRefresh();
+        }
+
         setToast({
           type: "success",
           message:
@@ -219,7 +257,7 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
 
   return (
     <div className="card-panel">
-      <h2>All Bookings</h2>
+      <h2>Reservation Requests</h2>
       <div className="toolbar-row">
         <div className="search-box" style={{ width: 260 }}>
           <input
@@ -237,7 +275,7 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
           <option value="">All Statuses</option>
           <option>Approved</option>
           <option>Pending</option>
-          <option>Rejected</option>
+          <option>In Use</option>
         </select>
         <input
           type="date"
@@ -323,7 +361,15 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
               visible.map(({ item, idx }) => (
                 <tr
                   key={idx}
-                  className={`reservation-status-row reservation-${item.status.toLowerCase()}-row`}
+                  className={`reservation-status-row ${
+                    item.status === "In Use"
+                      ? "reservation-in-use-row"
+                      : `reservation-${item.status.toLowerCase()}-row`
+                  } ${
+                    String(item.status || "").trim() === "Pending"
+                      ? "reservation-row-pending"
+                      : ""
+                  }`}
                 >
                   <td>
                     <strong>{item.facility}</strong>
@@ -348,7 +394,11 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
                     {item.participants || "—"}
                   </td>
                   <td style={{ textAlign: "center", verticalAlign: "middle" }}>
-                    <span className={`badge-status ${item.status.toLowerCase()}`}>
+                    <span
+                      className={`badge-status ${
+                        item.status === "In Use" ? "in-use" : item.status.toLowerCase()
+                      }`}
+                    >
                       {item.status}
                     </span>
 
@@ -390,12 +440,12 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
           onClick={() => {
             setSelectedBooking(null);
             setConfirmAction({
-              id: selectedBooking.id,
+              id: item.id,
               status: "Approved",
-              facility: selectedBooking.facility,
-              date: selectedBooking.date,
-              time: selectedBooking.time,
-              endTime: selectedBooking.endTime,
+              facility: item.facility,
+              date: item.date,
+              time: item.time,
+              endTime: item.endTime,
             });
           }}
         >
@@ -914,6 +964,121 @@ export default function BookingsTab({ reservations, actions, isAdmin, onEdit }) 
                 {selectedBooking.remarks || "No remarks provided."}
               </div>
             </div>
+
+            {/* ACTIVITY HISTORY */}
+            {selectedBooking.activityLogs &&
+              selectedBooking.activityLogs.length > 0 && (
+                <div style={{ marginBottom: 22 }}>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: "var(--text-muted)",
+                      marginBottom: 10,
+                      fontWeight: 600,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.03em",
+                    }}
+                  >
+                    Activity History
+                  </div>
+
+                  <div
+                    style={{
+                      border: "1px solid var(--border-color, rgba(0,0,0,0.08))",
+                      borderRadius: 8,
+                      overflow: "hidden",
+                    }}
+                  >
+                    {selectedBooking.activityLogs.map((log, index) => (
+                      <div
+                        key={log.id}
+                        style={{
+                          padding: "12px 14px",
+                          borderBottom:
+                            index < selectedBooking.activityLogs.length - 1
+                              ? "1px solid var(--border-color, rgba(0,0,0,0.08))"
+                              : "none",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
+                            gap: 12,
+                          }}
+                        >
+                          <div>
+                            <div
+                              style={{
+                                fontSize: 13,
+                                fontWeight: 600,
+                                marginBottom: 3,
+                              }}
+                            >
+                              {log.action}
+                            </div>
+
+                            <div
+                              style={{
+                                fontSize: 12,
+                                color: "var(--text-muted)",
+                              }}
+                            >
+                              {log.userName}
+                            </div>
+                          </div>
+
+                          {log.createdAt && (
+                            <div
+                              style={{
+                                fontSize: 11,
+                                color: "var(--text-muted)",
+                                textAlign: "right",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {new Date(log.createdAt).toLocaleString("en-US", {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        {log.description && (
+                          <div
+                            style={{
+                              marginTop: 7,
+                              fontSize: 12,
+                              lineHeight: 1.5,
+                              color: "var(--text-muted)",
+                            }}
+                          >
+                            {log.description}
+                          </div>
+                        )}
+
+                        {log.remarks && (
+                          <div
+                            style={{
+                              marginTop: 7,
+                              padding: "8px 10px",
+                              borderRadius: 6,
+                              backgroundColor: "rgba(220, 53, 69, 0.06)",
+                              fontSize: 12,
+                              lineHeight: 1.5,
+                            }}
+                          >
+                            <strong>Reason:</strong> {log.remarks}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
             {selectedBooking.status === "Rejected" &&
               selectedBooking.rejectionReason && (
                 <div

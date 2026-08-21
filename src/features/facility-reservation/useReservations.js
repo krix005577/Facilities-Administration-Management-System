@@ -6,6 +6,7 @@ function transformReservation(reservation) {
     id: reservation.id,
     userId: reservation.user_id,
     created_at: reservation.created_at,
+    updated_at: reservation.updated_at,
 
     applicant: reservation.user?.name || "",
     department: reservation.user?.department || "",
@@ -26,11 +27,13 @@ function transformReservation(reservation) {
 
     status: reservation.status || "Pending",
     rejectionReason: reservation.rejection_reason || "",
+
   };
 }
 
 export function useReservations() {
   const [reservations, setReservations] = useState([]);
+ 
   const [loading, setLoading] = useState(true);
 
   const fetchReservations = useCallback(async () => {

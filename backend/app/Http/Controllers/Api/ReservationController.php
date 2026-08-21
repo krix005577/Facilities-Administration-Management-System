@@ -6,15 +6,54 @@ use App\Http\Controllers\Controller;
 use App\Models\Facility;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
+use App\Models\ReservationActivityLog;
 
 class ReservationController extends Controller
 {
+    private function expirePastPendingReservations(): void
+    {
+        $reservations = Reservation::with('facility')
+            ->where('status', 'Pending')
+            ->where(function ($query) {
+                $query->where('date', '<', now()->toDateString())
+                    ->orWhere(function ($query) {
+                        $query->where('date', now()->toDateString())
+                            ->where('end_time', '<=', now()->format('H:i:s'));
+                    });
+            })
+            ->get();
+
+        foreach ($reservations as $reservation) {
+            $oldStatus = $reservation->status;
+
+            $reservation->update([
+                'status' => 'Expired',
+            ]);
+
+            ReservationActivityLog::create([
+                'reservation_id' => $reservation->id,
+                'user_id' => null,
+                'action' => 'Expired reservation',
+                'description' => "Reservation for {$reservation->facility->name} expired automatically because the reservation time has passed.",
+                'old_status' => $oldStatus,
+                'new_status' => 'Expired',
+                'remarks' => null,
+            ]);
+        }
+    }
+
     /**
      * Display a listing of the reservations.
      */
     public function index()
     {
-        $reservations = Reservation::with(['user', 'facility'])
+        $this->expirePastPendingReservations();
+        
+        $reservations = Reservation::with([
+            'user',
+            'facility',
+            'activityLogs.user',
+        ])
             ->latest()
             ->get()
             ->map(function ($reservation) {
@@ -50,6 +89,7 @@ class ReservationController extends Controller
             'date' => [
                 'required',
                 'date',
+                'after_or_equal:today',
             ],
             'start_time' => [
                 'required',
@@ -74,6 +114,15 @@ class ReservationController extends Controller
                 'string',
             ],
         ]);
+
+        if (
+            $validated['date'] === now()->toDateString() &&
+            $validated['start_time'] <= now()->format('H:i')
+        ) {
+            return response()->json([
+                'message' => 'The reservation start time cannot be in the past.',
+            ], 422);
+        }
 
         $facility = Facility::where('id', $validated['facility_id'])
             ->where('is_archived', false)
@@ -123,6 +172,15 @@ class ReservationController extends Controller
             'status' => 'Pending',
         ]);
 
+        ReservationActivityLog::create([
+            'reservation_id' => $reservation->id,
+            'user_id' => $user->id,
+            'action' => 'created',
+            'description' => 'Reservation request created.',
+            'old_status' => null,
+            'new_status' => 'Pending',
+        ]);
+
         return response()->json([
             'message' => 'Reservation created successfully.',
             'data' => $reservation->load(['user', 'facility']),
@@ -135,7 +193,11 @@ class ReservationController extends Controller
     public function show(Reservation $reservation)
     {
         return response()->json(
-            $reservation->load(['user', 'facility'])
+            $reservation->load([
+                'user',
+                'facility',
+                'activityLogs.user',
+            ])
         );
     }
 
@@ -174,12 +236,30 @@ class ReservationController extends Controller
                 ],
             ]);
 
+            $oldStatus = $reservation->status;
+
             $reservation->update([
                 'status' => $validated['status'],
                 'rejection_reason' =>
                     $validated['status'] === 'Rejected'
                         ? $validated['rejection_reason']
                         : null,
+            ]);
+
+            ReservationActivityLog::create([
+                'reservation_id' => $reservation->id,
+                'user_id' => $user->id,
+                'action' => $validated['status'] === 'Approved'
+                    ? 'Approved reservation'
+                    : 'Rejected reservation',
+                'description' => $validated['status'] === 'Approved'
+                    ? "Approved reservation for {$reservation->facility->name}."
+                    : "Rejected reservation for {$reservation->facility->name}.",
+                'old_status' => $oldStatus,
+                'new_status' => $validated['status'],
+                'remarks' => $validated['status'] === 'Rejected'
+                    ? $validated['rejection_reason']
+                    : null,
             ]);
 
             return response()->json([
@@ -198,6 +278,7 @@ class ReservationController extends Controller
             'date' => [
                 'required',
                 'date',
+                'after_or_equal:today',
             ],
             'start_time' => [
                 'required',
@@ -222,6 +303,15 @@ class ReservationController extends Controller
                 'string',
             ],
         ]);
+
+        if (
+            $validated['date'] === now()->toDateString() &&
+            $validated['start_time'] <= now()->format('H:i')
+        ) {
+            return response()->json([
+                'message' => 'The reservation start time cannot be in the past.',
+            ], 422);
+        }
 
         $facility = Facility::where('id', $validated['facility_id'])
             ->where('is_archived', false)
@@ -301,8 +391,19 @@ class ReservationController extends Controller
             ], 422);
         }
 
+        $oldStatus = $reservation->status;
+
         $reservation->update([
             'status' => 'Cancelled',
+        ]);
+
+        ReservationActivityLog::create([
+            'reservation_id' => $reservation->id,
+            'user_id' => $user->id,
+            'action' => 'Cancelled reservation',
+            'description' => "Cancelled reservation for {$reservation->facility->name}.",
+            'old_status' => $oldStatus,
+            'new_status' => 'Cancelled',
         ]);
 
         return response()->json([

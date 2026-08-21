@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import api from "../../lib/api.js";
 import { useReservations } from "./useReservations.js";
 import { useMaintenance } from "./useMaintenance.js";
 import { useCurrentRole } from "./useCurrentRole.js";
@@ -14,6 +15,7 @@ import JobOrdersTab from "./tabs/JobOrdersTab.jsx";
 import HistoryTab from "./tabs/HistoryTab.jsx";
 import BookingsTab from "./tabs/BookingsTab.jsx";
 import { ROLE_KEY } from "./constants.js";
+import { useReservationActivityLogs } from "./useReservationActivityLogs.js";
 
 function readRole() {
   return (typeof window !== "undefined" && localStorage.getItem(ROLE_KEY)) || "hr";
@@ -40,6 +42,7 @@ export default function FacilityReservationModule() {
   const [editingIndex, setEditingIndex] = useState(null);
   const [prefillFacility, setPrefillFacility] = useState(null);
   const [toast, setToast] = useState(null);
+  
 
   const role = useCurrentRole();
   const isAdmin = role === "admin";
@@ -47,6 +50,15 @@ export default function FacilityReservationModule() {
   const isMaintenanceStaff = role === "maintenance_staff";
 
   const [reservations, reservationActions] = useReservations();
+
+  const {
+    activityLogs,
+    loading: activityLogsLoading,
+    refresh: refreshActivityLogs,
+  } = useReservationActivityLogs(isAdmin);
+
+  console.log("RESERVATIONS:", reservations);
+
   const { loading: reservationsLoading } = reservationActions;
   const pendingReservationCount = reservations.filter(
     (reservation) => reservation.status === "Pending"
@@ -265,12 +277,13 @@ useEffect(() => {
 
             {activeSubtab === "res-bookings" && isAdmin && (
               <BookingsTab
-                reservations={reservations}
-                actions={reservationActions}
-                isAdmin={isAdmin}
-                onEdit={handleEdit}
-                loading={reservationsLoading}
-              />
+              reservations={reservations}
+              actions={reservationActions}
+              isAdmin={isAdmin}
+              onEdit={handleEdit}
+              loading={reservationsLoading}
+              onActivityLogRefresh={refreshActivityLogs}
+            />
             )}
 
       {activeSubtab === "res-new" && !isAdmin && !isMaintenanceStaff && (
@@ -315,6 +328,8 @@ useEffect(() => {
           reservations={reservations}
           actions={reservationActions}
           isAdmin={isAdmin}
+          activityLogs={activityLogs}
+          activityLogsLoading={activityLogsLoading}
         />
       )}
     </div>
