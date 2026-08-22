@@ -55,6 +55,7 @@ export default function RegistrationTab({ visitors, editingId, actions, isAdmin,
     <div className="card-panel">
       <h2>{isEditing ? "Edit Visitor Information" : "Visitor Information"}</h2>
       <form className="core-form" onSubmit={handleSubmit}>
+        
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="vFirstName">First Name</label>

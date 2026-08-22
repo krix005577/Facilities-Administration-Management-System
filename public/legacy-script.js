@@ -154,35 +154,106 @@ function bindLoginScreen() {
       document.getElementById("loginError").style.display = "none";
     });
   });
+    // kenji / backend developer changed old :
+  // const loginForm = document.getElementById("loginForm");
+  // if (loginForm) {
+  //   loginForm.addEventListener("submit", (e) => {
+  //     e.preventDefault();
+  //     const activeTab = document.querySelector(".login-role-tab.active");
+  //     const role = FIXED_ROLE || (activeTab ? activeTab.getAttribute("data-login-role") : "admin");
+  //     const username = document.getElementById("loginUsername").value.trim();
 
+  //     if (username) {
+  //       // Backend will implement real authentication
+  //       localStorage.setItem("fa_authenticated", "true");
+  //       localStorage.setItem("fa_role", role);
+  //       currentRole = role;
+  //       document.getElementById("loginError").style.display = "none";
+  //       loginForm.reset();
+
+  //       applyRole(role, true);
+  //       renderAllViews();
+  //       showApp();
+  //       switchPage("home");
+  //       document.querySelectorAll(".menu-item").forEach(i => i.classList.remove("active"));
+  //       const homeBtn = document.querySelector('.menu-item[data-target="home"]');
+  //       if (homeBtn) homeBtn.classList.add("active");
+  //     } else {
+  //       document.getElementById("loginError").style.display = "block";
+  //     }
+  //   });
+  // }
+  
+  // kenji / backend developer changed new :
   const loginForm = document.getElementById("loginForm");
-  if (loginForm) {
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const activeTab = document.querySelector(".login-role-tab.active");
-      const role = FIXED_ROLE || (activeTab ? activeTab.getAttribute("data-login-role") : "admin");
-      const username = document.getElementById("loginUsername").value.trim();
 
-      if (username) {
-        // Backend will implement real authentication
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      const loginError = document.getElementById("loginError");
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Login failed.");
+        }
+
+        localStorage.setItem("ismers_token", data.token);
+        localStorage.setItem("ismers_user", JSON.stringify(data.user));
+
         localStorage.setItem("fa_authenticated", "true");
-        localStorage.setItem("fa_role", role);
-        currentRole = role;
-        document.getElementById("loginError").style.display = "none";
+        localStorage.setItem("fa_role", data.user.role);
+
+        currentRole = data.user.role;
+
+        loginError.style.display = "none";
+
         loginForm.reset();
 
-        applyRole(role, true);
+        applyRole(data.user.role, true);
         renderAllViews();
         showApp();
         switchPage("home");
-        document.querySelectorAll(".menu-item").forEach(i => i.classList.remove("active"));
-        const homeBtn = document.querySelector('.menu-item[data-target="home"]');
-        if (homeBtn) homeBtn.classList.add("active");
-      } else {
-        document.getElementById("loginError").style.display = "block";
+
+        document
+          .querySelectorAll(".menu-item")
+          .forEach((i) => i.classList.remove("active"));
+
+        const homeBtn = document.querySelector(
+          '.menu-item[data-target="home"]'
+        );
+
+        if (homeBtn) {
+          homeBtn.classList.add("active");
+        }
+      } catch (error) {
+        console.error("Login failed:", error);
+
+        loginError.textContent =
+          error.message || "Incorrect email or password.";
+
+        loginError.style.display = "block";
       }
     });
-  }
+  }      
+// until here kenji backend developer changed 
 
   const logoutBtn = document.getElementById("logoutBtn");
   if (logoutBtn) {

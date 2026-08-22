@@ -17,16 +17,28 @@
       </div>
       <p class="login-subtitle">Sign in to continue to the F&amp;A Management Workspace.</p>
 
-      <div class="login-role-tabs">
+      <!-- <div class="login-role-tabs">
         <button type="button" class="login-role-tab active" data-login-role="admin">Admin</button>
         <button type="button" class="login-role-tab" data-login-role="hr">HR</button>
         <button type="button" class="login-role-tab" data-login-role="maintenance_staff">Maintenance Staff</button>
-      </div>
+      </div> -->
+      <!-- kenji / backend developer changed -->
+      
 
       <form id="loginForm" class="core-form">
         <div class="form-group">
-          <label for="loginUsername">Username</label>
-          <input type="text" id="loginUsername" placeholder="Enter username..." required autocomplete="username">
+          <!-- kenji / backend developer changed old : -->
+          <!-- <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter username..." required autocomplete="username"> -->
+          <!-- kenji / backend developer changed new : -->
+           <label for="loginUsername">Email</label>
+            <input
+              type="email"
+              id="loginUsername"
+              placeholder="Enter email..."
+              required
+              autocomplete="email"
+            >
         </div>
         <div class="form-group">
           <label for="loginPassword">Password</label>
@@ -35,7 +47,9 @@
         <p class="login-error" id="loginError">Incorrect username or password for this account type.</p>
         <button type="submit" class="btn btn-primary" style="width:100%;">Log In</button>
       </form>
-      <p class="login-hint" id="loginHint">Demo credentials — Admin: admin/admin123 | HR: hr/hr123 | Maintenance: maintenance/maint123</p>
+      <p class="login-hint" id="loginHint">Demo credentials 
+         | hr@test.com / hr123 | admin@test.com / admin123 | maintenance@test.com / maint123
+      </p>
     </div>
   </div>
 
@@ -74,11 +88,10 @@
           <span class="dropdown-arrow lbl">▾</span>
         </button>
         <div class="menu-submenu" id="submenu-reservation">
-          <button class="submenu-item" data-target="reservation" data-subtab="res-list">Facility List</button>
-          <button class="submenu-item" data-target="reservation" data-subtab="res-calendar">Reservation Calendar</button>
+          
           <button class="submenu-item" data-target="reservation" data-subtab="res-new" data-role="hr">New Reservation</button>
-          <button class="submenu-item" data-target="reservation" data-subtab="res-bookings">Bookings</button>
-          <button class="submenu-item" data-target="reservation" data-subtab="res-availability">Availability</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-calendar">Reservation Calendar</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-bookings" data-role="admin">Reservation Bookings</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-facilities" data-role="admin hr">Manage Facilities</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-maintenance">Maintenance</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-joborders" data-role="admin hr">Job Orders</button>
@@ -104,6 +117,7 @@
         <div class="menu-submenu" id="submenu-visitor">
           <button class="submenu-item" data-target="visitor" data-subtab="vis-registration" data-role="hr">Visitor Registration</button>
           <button class="submenu-item" data-target="visitor" data-subtab="vis-list">Visitor List</button>
+          <button class="submenu-item" data-target="visitor" data-subtab="vis-cards">Visitor Cards</button>
         </div>
       </div>
 

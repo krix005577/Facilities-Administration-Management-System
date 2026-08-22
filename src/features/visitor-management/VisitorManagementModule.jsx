@@ -5,6 +5,8 @@ import RegistrationTab from "./tabs/RegistrationTab.jsx";
 import VisitorListTab from "./tabs/VisitorListTab.jsx";
 import VisitorDetailsModal from "./VisitorDetailsModal.jsx";
 import VisitorPassModal from "./VisitorPassModal.jsx";
+import VisitorCardsTab from "./tabs/VisitorCardsTab.jsx";
+
 
 export default function VisitorManagementModule() {
   const [activeSubtab, setActiveSubtab] = useState("vis-registration");
@@ -75,9 +77,13 @@ export default function VisitorManagementModule() {
           isAdmin={isAdmin}
           onView={setViewingId}
           onEdit={handleEdit}
+          onCheckIn={actions.checkIn}
           onCheckOut={actions.checkOut}
           onPrintPass={setPassId}
         />
+      )}
+      {activeSubtab === "vis-cards" && (
+        <VisitorCardsTab />
       )}
 
       <VisitorDetailsModal

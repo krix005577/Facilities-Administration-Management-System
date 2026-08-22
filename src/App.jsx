@@ -9,6 +9,7 @@ import HrDocumentManagementModule from "./features/document-management/HrDocumen
 import RecordsComplianceModule from "./features/records-compliance/RecordsComplianceModule.jsx";
 import ReportsModule from "./features/reports/ReportsModule.jsx";
 import ProfileModule from "./features/profile/ProfileModule.jsx";
+import PublicVisitorRegistration from "./features/public-visitor/PublicVisitorRegistration.jsx";
 
 // This build keeps most of the original app's markup and script.js logic
 // intact (minimal refactor) instead of rewriting ~3,300 lines of imperative
@@ -39,6 +40,20 @@ import ProfileModule from "./features/profile/ProfileModule.jsx";
 // only depends on each section having the "page-view" wrapper it already
 // has.
 export default function App() {
+  const publicVisitorMatch =
+    window.location.pathname.match(/^\/visitor\/([^/]+)\/?$/);
+
+  if (publicVisitorMatch) {
+    const token = decodeURIComponent(publicVisitorMatch[1]);
+
+    return <PublicVisitorRegistration token={token} />;
+  }
+
+  return <SystemApp />;
+}
+
+function SystemApp() {
+
   const [html, setHtml] = useState(null);
   const [legacyReady, setLegacyReady] = useState(false);
 

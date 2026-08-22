@@ -3,7 +3,15 @@ import { usePager } from "../usePager.js";
 import Pager from "../Pager.jsx";
 import { VISITOR_TYPES } from "../constants.js";
 
-export default function VisitorListTab({ visitors, isAdmin, onView, onEdit, onCheckOut, onPrintPass }) {
+export default function VisitorListTab({
+  visitors,
+  isAdmin,
+  onView,
+  onEdit,
+  onCheckIn,
+  onCheckOut,
+  onPrintPass
+}) {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -90,23 +98,47 @@ export default function VisitorListTab({ visitors, isAdmin, onView, onEdit, onCh
                     </span>
                   </td>
                   {!isAdmin && (
-                    <td>
-                      <button className="btn btn-secondary btn-sm" onClick={() => onView(v.id)}>
-                        View
-                      </button>{" "}
-                      <button className="btn btn-secondary btn-sm" onClick={() => onEdit(v.id)}>
-                        Edit
-                      </button>{" "}
-                      {v.status === "Inside" && (
-                        <button className="btn btn-secondary btn-sm" onClick={() => onCheckOut(v.id)}>
-                          Check-Out
-                        </button>
-                      )}{" "}
-                      <button className="btn btn-secondary btn-sm" onClick={() => onPrintPass(v.id)}>
-                        Print Pass
+                  <td>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onView(v.id)}
+                    >
+                      View
+                    </button>{" "}
+
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onEdit(v.id)}
+                    >
+                      Edit
+                    </button>{" "}
+
+                    {v.status === "Expected" && (
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => onCheckIn(v.id)}
+                      >
+                        Check-In
                       </button>
-                    </td>
-                  )}
+                    )}
+
+                    {v.status === "Inside" && (
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => onCheckOut(v.id)}
+                      >
+                        Check-Out
+                      </button>
+                    )}{" "}
+
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onPrintPass(v.id)}
+                    >
+                      Print Pass
+                    </button>
+                  </td>
+                )}
                 </tr>
               ))
             )}
