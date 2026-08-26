@@ -11,7 +11,7 @@ export const ROLE_KEY = "fa_role";
 // there's no per-user login, so the maintenance_staff seat picks which
 // named staff member it's acting as, and that identity is shown here.
 export const STAFF_KEY = "fa_staff_name";
-export const MAINTENANCE_STAFF_ROSTER = ["Juan Dela Cruz", "Pedro Santos", "Mark Reyes"];
+export const MAINTENANCE_STAFF_ROSTER = [];
 
 // Matches the permissions enforced by the Job Orders workflow in
 // features/facility-reservation. Kept here purely for display on the
@@ -34,10 +34,10 @@ export const MAINTENANCE_STAFF_PERMISSIONS = [
   { feature: "Manage Facilities", allowed: false },
 ];
 
-// Mirrors the admin/hr branches inside legacy applyRole() (public/legacy-
+// Mirrors the admin/hr branches inside 
 // script.js) — the only two pieces of the profile card that actually
 // change with role. "Assigned Operations Node" and "System Session State"
-// are static text in the legacy markup (no id, never touched by
+// are static text in the 
 // applyRole()), so they're not part of this preset — they're hardcoded in
 // ProfileModule.jsx same as the original.
 export const PROFILE_PRESETS = {

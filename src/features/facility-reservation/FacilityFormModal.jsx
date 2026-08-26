@@ -45,8 +45,9 @@ export default function FacilityFormModal({ mode, facility, onClose, onSubmit })
   function handleImageChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    updateField("image", file);
+    const reader = new FileReader();
+    reader.onload = () => updateField("image", reader.result);
+    reader.readAsDataURL(file);
   }
 
   function handleSubmit(e) {
@@ -164,11 +165,7 @@ export default function FacilityFormModal({ mode, facility, onClose, onSubmit })
                 <input type="file" id="facImage" accept="image/*" onChange={handleImageChange} />
                 {form.image && (
                   <img
-                    src={
-                      form.image instanceof File
-                        ? URL.createObjectURL(form.image)
-                        : form.image
-                    }
+                    src={form.image}
                     alt="Facility preview"
                     style={{
                       marginTop: 8,

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useLocalStorageList } from "../useLocalStorageList.js";
+import { useEmbeddedDataList } from "../useEmbeddedDataList.js";
 import { VISITORS_KEY, VISITOR_REPORT_OPTIONS } from "../constants.js";
 import { formatDisplayDate, reportDateMatch, reportTextMatch, todayStr } from "../utils.js";
 import { exportTableAsExcel, printTable } from "../tableExport.js";
@@ -7,7 +7,7 @@ import ReportToolbar from "../ReportToolbar.jsx";
 import ReportTable from "../ReportTable.jsx";
 
 export default function VisitorReportsTab() {
-  const [visitors] = useLocalStorageList(VISITORS_KEY);
+  const [visitors] = useEmbeddedDataList(VISITORS_KEY);
   const [reportType, setReportType] = useState("");
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");

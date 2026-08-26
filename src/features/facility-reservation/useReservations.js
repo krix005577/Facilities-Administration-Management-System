@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 import { RESERVATIONS_KEY } from "./constants.js";
 
 export function useReservations() {
-  const [reservations, setReservations] = useLocalStorageList(RESERVATIONS_KEY);
+  const [reservations, setReservations] = useEmbeddedDataList(RESERVATIONS_KEY);
 
   const actions = useMemo(
     () => ({

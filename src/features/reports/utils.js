@@ -10,7 +10,7 @@ export function formatDisplayDate(isoDate) {
 }
 
 // Shared by all 5 Reports tabs (Visitor, Contract, Legal, Document,
-// Facility) — mirrors legacy reportTextMatch()/reportDateMatch().
+// Facility) — mirrors 
 export function reportTextMatch(fields, search) {
   if (!search) return true;
   const s = search.toLowerCase();

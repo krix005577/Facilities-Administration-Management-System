@@ -13,12 +13,13 @@ import BookingsTab from "./tabs/BookingsTab.jsx";
 import AvailabilityTab from "./tabs/AvailabilityTab.jsx";
 import FacilitiesManagementTab from "./tabs/FacilitiesManagementTab.jsx";
 import MaintenanceTab from "./tabs/MaintenanceTab.jsx";
+import MaintenanceAnalyticsTab from "./tabs/MaintenanceAnalyticsTab.jsx";
 import JobOrdersTab from "./tabs/JobOrdersTab.jsx";
 import HistoryTab from "./tabs/HistoryTab.jsx";
 import { ROLE_KEY } from "./constants.js";
 
 function readRole() {
-  return (typeof window !== "undefined" && localStorage.getItem(ROLE_KEY)) || "hr";
+  return (typeof window !== "undefined" && window.__FA_RUNTIME_DATA__?.fa_role) || "hr";
 }
 
 export default function FacilityReservationModule() {
@@ -45,7 +46,7 @@ export default function FacilityReservationModule() {
   const [facilities, facilitiesActions] = useFacilities();
 
   // Admin is monitoring-only here — if a role switch leaves "New
-  // Reservation" selected, fall back to the list, same as the legacy
+  // Reservation" selected, fall back to the list, same as the 
   // applyRole() did.
   useEffect(() => {
     if (isAdmin && activeSubtab === "res-new") setActiveSubtab("res-list");
@@ -61,9 +62,9 @@ export default function FacilityReservationModule() {
   }, [isMaintenanceStaff, activeSubtab]);
 
   // Bridge: the left sidebar's submenu buttons (outside this component,
-  // rendered by the legacy shell markup) are the original entry points for
+  // rendered by the 
   // switching sub-tabs. Listening for their clicks keeps that nav working
-  // without this module needing to reach into the legacy script.
+  // without this module needing to reach into the 
   useEffect(() => {
     const buttons = document.querySelectorAll('.submenu-item[data-target="reservation"]');
     function handleClick(e) {
@@ -97,19 +98,20 @@ export default function FacilityReservationModule() {
 
   return (
     <div>
-      <div className="page-header">
-        {isMaintenanceStaff ? (
-          <>
-            <h1>Job Orders</h1>
-            <p>View, accept, and update the maintenance job orders assigned to you.</p>
-          </>
-        ) : (
-          <>
-            <h1>Facilities Reservation</h1>
-            <p>Book, track, and monitor structural asset utilization across the organization.</p>
-          </>
-        )}
-      </div>
+      {activeSubtab !== "res-maintenance-analytics" && (
+        <div className="page-header">
+          {isMaintenanceStaff ? (
+            <>
+              <h1>Job Orders</h1>
+              <p>View, accept, and update the maintenance job orders assigned to you.</p>
+            </>
+          ) : (
+            <>
+              <h1>Facilities Reservation</h1>
+            </>
+          )}
+        </div>
+      )}
 
       {activeSubtab === "res-list" && !isMaintenanceStaff && (
         <FacilityListTab
@@ -147,6 +149,13 @@ export default function FacilityReservationModule() {
         <MaintenanceTab
           maintenance={maintenance}
           actions={maintenanceActions}
+          isAdmin={isAdmin}
+          isHR={isHR}
+        />
+      )}
+      {activeSubtab === "res-maintenance-analytics" && (isAdmin || isHR) && (
+        <MaintenanceAnalyticsTab
+          maintenance={maintenance}
           isAdmin={isAdmin}
           isHR={isHR}
         />

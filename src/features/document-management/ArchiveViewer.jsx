@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 
 const DOCS_KEY = "fa_documents";
 const DOCS_HR_KEY = "fa_documents_hr";
 const CONTRACTS_KEY = "fa_contracts";
 
 export default function ArchiveViewer() {
-  const [documents] = useLocalStorageList(DOCS_KEY);
-  const [documentsHr] = useLocalStorageList(DOCS_HR_KEY);
-  const [contracts] = useLocalStorageList(CONTRACTS_KEY);
+  const [documents] = useEmbeddedDataList(DOCS_KEY);
+  const [documentsHr] = useEmbeddedDataList(DOCS_HR_KEY);
+  const [contracts] = useEmbeddedDataList(CONTRACTS_KEY);
   
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState(""); // "", "documents", "contracts"

@@ -1,13 +1,13 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 import { PERMITS_KEY } from "./constants.js";
 
 export function usePermits() {
-  const [permits, setPermits] = useLocalStorageList(PERMITS_KEY);
+  const [permits, setPermits] = useEmbeddedDataList(PERMITS_KEY);
 
   const actions = useMemo(
     () => ({
-      // Mirrors the legacy renewPermit(): pushes the expiry out a year and
+      // Mirrors the 
       // reactivates the permit.
       renew(index) {
         setPermits((prev) =>

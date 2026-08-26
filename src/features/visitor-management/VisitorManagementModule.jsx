@@ -18,14 +18,14 @@ export default function VisitorManagementModule() {
   const [visitors, actions] = useVisitors();
 
   // Admin is monitoring-only here — if a role switch leaves "Visitor
-  // Registration" selected, fall back to the list, same as the legacy
+  // Registration" selected, fall back to the list, same as the 
   // applyRole() did.
   useEffect(() => {
     if (isAdmin && activeSubtab === "vis-registration") setActiveSubtab("vis-list");
   }, [isAdmin, activeSubtab]);
 
   // Bridge: the left sidebar's submenu buttons (outside this component,
-  // rendered by the legacy shell markup) are the entry points for switching
+  // rendered by the 
   // sub-tabs — same pattern as the Facility Reservation module.
   useEffect(() => {
     const buttons = document.querySelectorAll('.submenu-item[data-target="visitor"]');

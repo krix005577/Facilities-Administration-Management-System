@@ -31,7 +31,7 @@ export default function ComplianceTab({ employees }) {
 
             // Three-tier status: fully compliant (green), partially
             // compliant / pending (yellow), non-compliant (red) — mirrors
-            // the legacy renderComplianceChecklist().
+            // the 
             let statusClass, statusLabel;
             if (completed === total) {
               statusClass = "approved";

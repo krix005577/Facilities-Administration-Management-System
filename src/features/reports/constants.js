@@ -6,7 +6,7 @@ export const ROLES = {
 };
 
 // Keys mirror the ones each source module already reads/writes to
-// localStorage (fa_visitors in visitor-management, fa_contracts in
+//  (fa_visitors in visitor-management, fa_contracts in
 // contract-management, etc). Reports never write to any of these — it only
 // reads, so pulling in a duplicate constants module (same convention every
 // other feature folder uses) keeps this module self-contained.
@@ -20,21 +20,7 @@ export const DOCS_HR_KEY = "fa_documents_hr";
 export const RESERVATIONS_KEY = "fa_reservations";
 export const MAINTENANCE_KEY = "fa_maintenance";
 
-// Mirrors FACILITIES in src/features/facility-reservation/constants.js —
-// needed here for the Facility Utilization report, which lists every
-// facility even ones with zero reservations.
-export const FACILITIES = [
-  "Conference Facility Hall Alpha",
-  "Main Strategy War-Room",
-  "Records Retention Vault",
-  "Server Infrastructure Array",
-  "Conference Facility Hall Beta",
-  "Executive Boardroom",
-  "Training Room 1",
-  "Training Room 2",
-  "Multi-Purpose Function Hall",
-  "HR Interview Room",
-];
+export const FACILITIES = [];
 
 export const VISITOR_REPORT_OPTIONS = [
   { value: "daily", label: "Daily Visitors" },

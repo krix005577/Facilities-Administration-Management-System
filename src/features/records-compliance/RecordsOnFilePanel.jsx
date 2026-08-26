@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { usePager } from "./usePager.js";
 import Pager from "./Pager.jsx";
 
-// Mirrors the legacy renderComplianceFiles(): a read-only combined view of
+// Mirrors the 
 // Document Management, HR Document Section, and Legal Management records,
 // tagged by source.
 export default function RecordsOnFilePanel({ docs, docsHr, legalDocs }) {

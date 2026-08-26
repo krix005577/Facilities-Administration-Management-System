@@ -12,6 +12,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
+  <section id="fa-embedded-html-data" aria-hidden="true">
+    <!-- Contract data is intentionally empty. Backend/API integration can populate these HTML stores. -->
+    <div class="embedded-data-store" data-store="fa_contracts"></div>
+    <div class="embedded-data-store" data-store="fa_contract_terminations"></div>
+    <div class="embedded-data-store" data-store="fa_contract_ai_insights"></div>
+    <div class="embedded-data-store" data-store="fa_legal_cases"></div>
+    <div class="embedded-data-store" data-store="fa_legal_documents"></div>
+    <div class="embedded-data-store" data-store="fa_permits"></div>
+    <div class="embedded-data-store" data-store="fa_compliance_checklist"></div>
+    <div class="embedded-data-store" data-store="fa_legal_ai_insights"></div>
+  </section>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

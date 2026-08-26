@@ -1,5 +1,5 @@
 // All 5 Reports tabs (Visitor, Contract, Legal, Document, Facility) share
-// this exact toolbar layout in the legacy markup — report-type select,
+// this exact toolbar layout in the 
 // search box, date-from/to, Clear Filters, then Export Excel / Export PDF
 // on their own row. Pulled into one component instead of repeating the
 // markup 5 times.

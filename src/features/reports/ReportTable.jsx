@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 
 // forwardRef so each tab can export/print the exact table DOM node
 // (window.XLSX.utils.table_to_book and printTable() both need the real
-// <table> element, same as the legacy getElementById(tableId) calls did).
+// <table> element, same as the 
 const ReportTable = forwardRef(function ReportTable({ headers, rows, renderRow, emptyColSpan }, ref) {
   return (
     <div className="table-container">

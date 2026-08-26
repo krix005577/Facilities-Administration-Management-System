@@ -13,7 +13,7 @@ export function formatDisplayDate(isoDate) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-// Mirrors the legacy renderPermits() days-remaining calculation.
+// Mirrors the 
 export function daysRemaining(isoDate) {
   const expiryDate = new Date(isoDate);
   const today = new Date();

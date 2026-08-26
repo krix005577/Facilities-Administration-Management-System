@@ -1,14 +1,14 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 import { LEGAL_DOCS_KEY } from "./constants.js";
 import { todayStr } from "./utils.js";
 
 export function useLegalDocuments(role) {
-  const [documents, setDocuments] = useLocalStorageList(LEGAL_DOCS_KEY);
+  const [documents, setDocuments] = useEmbeddedDataList(LEGAL_DOCS_KEY);
 
   const actions = useMemo(
     () => ({
-      // Mirrors the legacy uploadLegalDocBtn handler.
+      // Mirrors the 
       add(name) {
         setDocuments((prev) => [
           ...prev,
@@ -23,7 +23,7 @@ export function useLegalDocuments(role) {
           },
         ]);
       },
-      // Mirrors the legacy archiveLegalDocument().
+      // Mirrors the 
       archive(index) {
         setDocuments((prev) => prev.map((d, i) => (i === index ? { ...d, status: "Archived" } : d)));
       },

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import DonutChart from "./DonutChart.jsx";
 import BarChart from "./BarChart.jsx";
 
-// Mirrors the legacy "Employee Compliance Checklist" card on the Records &
+// Mirrors the 
 // Compliance page — the same data as Legal Management's checklist, but
 // paired with the compliance-rate donut/bar (renderComplianceRateDonut())
 // and no status filter, matching the original markup.

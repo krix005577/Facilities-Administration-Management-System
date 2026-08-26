@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { useLocalStorageList } from "../useLocalStorageList.js";
+import { useEmbeddedDataList } from "../useEmbeddedDataList.js";
 import { CASES_KEY, LEGAL_DOCS_KEY, LEGAL_REPORT_OPTIONS, PERMITS_KEY } from "../constants.js";
 import { reportDateMatch, reportTextMatch } from "../utils.js";
 import { exportTableAsExcel, printTable } from "../tableExport.js";
@@ -7,9 +7,9 @@ import ReportToolbar from "../ReportToolbar.jsx";
 import ReportTable from "../ReportTable.jsx";
 
 export default function LegalReportsTab() {
-  const [legalDocs] = useLocalStorageList(LEGAL_DOCS_KEY);
-  const [permits] = useLocalStorageList(PERMITS_KEY);
-  const [cases] = useLocalStorageList(CASES_KEY);
+  const [legalDocs] = useEmbeddedDataList(LEGAL_DOCS_KEY);
+  const [permits] = useEmbeddedDataList(PERMITS_KEY);
+  const [cases] = useEmbeddedDataList(CASES_KEY);
   const [reportType, setReportType] = useState("");
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");

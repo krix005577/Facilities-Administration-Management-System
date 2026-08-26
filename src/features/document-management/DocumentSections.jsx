@@ -1,4 +1,4 @@
-// Mirrors the legacy buildDocumentSections(): groups the (already
+// Mirrors the 
 // filtered) documents by category, one <div class="doc-section"> per
 // category, each with its own header + file-card grid.
 export default function DocumentSections({ documents, onArchive, onRestore, viewMode }) {
@@ -49,7 +49,7 @@ export default function DocumentSections({ documents, onArchive, onRestore, view
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() =>
-                        window.alert("Downloading record file mock binary pipeline streams...")
+                        window.alert("Document download will be connected to the backend file service.")
                       }
                     >
                       Download

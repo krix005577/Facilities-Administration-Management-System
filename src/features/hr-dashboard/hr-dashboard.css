@@ -1,0 +1,400 @@
+/* ============================================================
+   HR DASHBOARD — CSS Styling
+   Uses existing design system CSS variables
+   ============================================================ */
+
+.hr-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--surface);
+  min-height: 100vh;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.hr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.hr-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 8px 0;
+  letter-spacing: -0.3px;
+}
+
+.hr-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ── Stat Cards Grid ────────────────────────────────────── */
+.hr-stat-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.hr-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hr-stat-card:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.hr-stat-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.hr-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.hr-stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hr-stat-icon-blue {
+  background: rgba(99, 102, 241, 0.15);
+}
+
+.hr-stat-icon-green {
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.hr-stat-icon-teal {
+  background: rgba(45, 212, 191, 0.15);
+}
+
+.hr-stat-icon-orange {
+  background: rgba(249, 115, 22, 0.15);
+}
+
+.hr-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+  min-height: 30px;
+}
+
+.hr-stat-change {
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 18px;
+}
+
+.hr-stat-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+  min-height: 16px;
+}
+
+/* ── Charts Grid ────────────────────────────────────────── */
+.hr-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.hr-chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hr-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.hr-chart-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 4px 0;
+}
+
+.hr-chart-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 400;
+}
+
+.hr-chart-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px dashed var(--border-color);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ── Bottom Grid (Department + Pending Actions) ─────────── */
+.hr-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+/* Department Staffing Card */
+.hr-department-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.hr-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 12px 0;
+}
+
+.hr-department-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hr-department-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hr-dept-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.hr-dept-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+  min-height: 18px;
+  min-width: 100px;
+}
+
+.hr-dept-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  min-width: 60px;
+  text-align: right;
+}
+
+.hr-staffing-bar-container {
+  display: flex;
+  gap: 0;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--border-color);
+}
+
+.hr-staffing-bar-filled {
+  flex: 0 0 70%;
+  background: var(--primary);
+  height: 100%;
+}
+
+.hr-staffing-bar-empty {
+  flex: 1;
+  background: #e5e7eb;
+  height: 100%;
+  opacity: 0.4;
+}
+
+.hr-dept-info {
+  font-size: 12px;
+  color: var(--text-muted);
+  min-height: 16px;
+}
+
+/* Pending People Actions Card */
+.hr-pending-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+}
+
+.hr-pending-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.hr-pending-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 0 0;
+  font-weight: 400;
+}
+
+.hr-pending-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  min-width: 80px;
+  text-align: right;
+  min-height: 18px;
+}
+
+.hr-pending-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.hr-pending-table thead {
+  background: #fafafa;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.hr-pending-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.hr-pending-table tbody tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.15s ease;
+}
+
+.hr-pending-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.hr-pending-table td {
+  padding: 14px 16px;
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+.hr-pending-table td:first-child {
+  font-weight: 500;
+}
+
+/* ── Responsive Design ──────────────────────────────────── */
+@media (max-width: 1440px) {
+  .hr-stat-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hr-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .hr-dashboard {
+    padding: 16px 12px;
+    gap: 12px;
+  }
+
+  .hr-stat-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .hr-charts-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .hr-stat-card,
+  .hr-chart-card,
+  .hr-department-card,
+  .hr-pending-card {
+    padding: 12px;
+  }
+
+  .hr-title {
+    font-size: 22px;
+  }
+
+  .hr-chart-container {
+    min-height: 200px;
+  }
+
+  .hr-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Empty State Placeholders ───────────────────────────── */
+.hr-stat-value:empty::before,
+.hr-stat-change:empty::before,
+.hr-stat-note:empty::before,
+.hr-dept-name:empty::before,
+.hr-dept-count:empty::before,
+.hr-dept-info:empty::before,
+.hr-pending-count:empty::before {
+  content: "";
+  display: inline-block;
+  height: 1em;
+  background: var(--border-color);
+  border-radius: 4px;
+  min-width: 100px;
+}
+
+.hr-dept-count:empty::before,
+.hr-pending-count:empty::before {
+  min-width: 60px;
+}

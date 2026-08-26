@@ -1,7 +1,9 @@
+
 import DocumentManagementPanel from "./DocumentManagementPanel.jsx";
 import { DOCS_HR_KEY, HR_CATEGORIES } from "./constants.js";
 
 export default function HrDocumentManagementModule() {
+
   return (
     <DocumentManagementPanel
       title="HR Document Section"

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
 import { JOB_NOTIFICATIONS_KEY } from "./constants.js";
 import { generateId } from "./utils.js";
 
@@ -7,7 +7,7 @@ import { generateId } from "./utils.js";
 // { id, recipient: "admin" | <staff name>, jobOrderId, jobOrderNo, facility,
 //   message, createdAt, read }
 export function useJobNotifications() {
-  const [notifications, setNotifications] = useLocalStorageList(JOB_NOTIFICATIONS_KEY);
+  const [notifications, setNotifications] = useEmbeddedDataList(JOB_NOTIFICATIONS_KEY);
 
   const actions = useMemo(
     () => ({

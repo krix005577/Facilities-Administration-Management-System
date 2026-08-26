@@ -2,18 +2,11 @@
   <div class="login-screen" id="loginScreen">
     <div class="login-card">
       <div class="login-brand">
-        <div class="brand-icon flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 ring-1 ring-white/30">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/>
-            <path d="M1 21h22"/>
-            <path d="M9 7h1"/>
-            <path d="M9 11h1"/>
-            <path d="M14 7h1"/>
-            <path d="M14 11h1"/>
-            <path d="M9 15h6v6H9z"/>
-          </svg>
+        <img src="/img/logo.png" alt="Prime Power Manpower" class="brand-logo">
+        <div class="brand-text-wrapper">
+          <span class="brand-text-main">PRIMEPOWER MANPOWER</span>
+          <span class="brand-text-sub">Facilities and Administration Management</span>
         </div>
-        <span class="brand-text">Facilities &amp; Administration Management</span>
       </div>
       <p class="login-subtitle">Sign in to continue to the F&amp;A Management Workspace.</p>
 
@@ -26,16 +19,16 @@
       <form id="loginForm" class="core-form">
         <div class="form-group">
           <label for="loginUsername">Username</label>
-          <input type="text" id="loginUsername" placeholder="Enter username..." required autocomplete="username">
+          <input type="text" id="loginUsername" placeholder="Optional in preview mode" autocomplete="username">
         </div>
         <div class="form-group">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter password..." required autocomplete="current-password">
+          <input type="password" id="loginPassword" placeholder="Optional in preview mode" autocomplete="current-password">
         </div>
-        <p class="login-error" id="loginError">Incorrect username or password for this account type.</p>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Log In</button>
+        <p class="login-error" id="loginError" style="display:none;"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Enter Preview</button>
       </form>
-      <p class="login-hint" id="loginHint">Demo credentials — Admin: admin/admin123 | HR: hr/hr123 | Maintenance: maintenance/maint123</p>
+      <p class="login-hint" id="loginHint">Frontend preview mode: choose a role to inspect its interface. No demo account or password is stored in the frontend.</p>
     </div>
   </div>
 
@@ -45,23 +38,28 @@
   <!-- SIDEBAR CONTAINER -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <div class="brand-icon flex-shrink-0 w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 ring-1 ring-white/30">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/>
-          <path d="M1 21h22"/>
-          <path d="M9 7h1"/>
-          <path d="M9 11h1"/>
-          <path d="M14 7h1"/>
-          <path d="M14 11h1"/>
-          <path d="M9 15h6v6H9z"/>
-        </svg>
+      <img src="/img/logo.png" alt="Prime Power Manpower" class="brand-logo-sidebar">
+      <div class="sidebar-text-wrapper">
+        <span class="brand-text-main-sidebar">PRIMEPOWER MANPOWER</span>
+        <span class="brand-text-sub-sidebar">Facilities and Administration Management</span>
       </div>
-      <span class="brand-text">Facilities &amp; Administration Management</span>
     </div>
 
     <nav class="sidebar-menu">
       <!-- COMMON -->
-      <button class="menu-item active" data-target="home" data-role="admin hr maintenance_staff">
+      <div class="menu-dropdown open" data-role="admin hr">
+        <button class="menu-item dropdown-toggle active" data-target="home">
+          <span class="dropdown-label"><span class="lbl">Dashboard Home</span></span>
+          <span class="dropdown-arrow lbl">&#9662;</span>
+        </button>
+        <div class="menu-submenu" id="submenu-home">
+          <button class="submenu-item" data-target="home" data-role="admin hr">Dashboard</button>
+          <button class="submenu-item" data-target="finance" data-subtab="finance-dashboard" data-role="admin hr">Finance Dashboard</button>
+          <button class="submenu-item" data-target="hrdash" data-subtab="hrdash-dashboard" data-role="admin hr">HR Dashboard</button>
+        </div>
+      </div>
+
+      <button class="menu-item active" data-target="home" data-role="maintenance_staff">
         <span class="lbl">Dashboard Home</span>
       </button>
 
@@ -80,7 +78,8 @@
           <button class="submenu-item" data-target="reservation" data-subtab="res-bookings">Bookings</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-availability">Availability</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-facilities" data-role="admin hr">Manage Facilities</button>
-          <button class="submenu-item" data-target="reservation" data-subtab="res-maintenance">Maintenance</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-maintenance" data-role="admin hr">Maintenance</button>
+          <button class="submenu-item" data-target="reservation" data-subtab="res-maintenance-analytics" data-role="admin hr">Maintenance Analytics</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-joborders" data-role="admin hr">Job Orders</button>
           <button class="submenu-item" data-target="reservation" data-subtab="res-history">History</button>
         </div>
@@ -94,6 +93,11 @@
            of nested under a module maintenance staff can no longer see. -->
       <button class="menu-item" data-target="reservation" data-subtab="res-joborders" data-role="maintenance_staff">
         <span class="lbl">Job Orders</span>
+      </button>
+
+      <!-- Facility AI Reservation -->
+      <button class="menu-item" data-target="ai-reservation" data-role="admin hr">
+        <span class="lbl">Facility AI Reservation</span>
       </button>
 
       <div class="menu-dropdown" data-role="admin hr">
@@ -120,7 +124,6 @@
         </button>
         <div class="menu-submenu" id="submenu-contract">
           <button class="submenu-item" data-target="contract" data-subtab="contract-list">Contract List</button>
-          <button class="submenu-item" data-target="contract" data-subtab="contract-add">Add New Contract</button>
           <button class="submenu-item" data-target="contract" data-subtab="contract-renewals">Renewals</button>
         </div>
       </div>
@@ -141,6 +144,10 @@
 
       <button class="menu-item" data-target="compliance" data-role="admin">
         <span class="lbl">Records &amp; Compliance</span>
+      </button>
+
+      <button class="menu-item" data-target="user-management" data-role="admin">
+        <span class="lbl">User Management</span>
       </button>
 
       <!-- REPORTS (CONSOLIDATED) -->
@@ -170,6 +177,9 @@
       <button class="menu-item" data-target="profile" data-role="admin hr maintenance_staff">
         <span class="lbl">User Profile</span>
       </button>
+      <button class="menu-item" data-target="settings" data-role="admin hr maintenance_staff">
+        <span class="lbl">Settings</span>
+      </button>
       <button class="menu-item" id="logoutBtn" data-role="admin hr maintenance_staff">
         <span class="lbl">Log Out</span>
       </button>
@@ -192,7 +202,7 @@
         <div class="notifications-bell" id="notificationsBell">
           <span class="bell-badge"></span>
         </div>
-        <div class="user-trigger" onclick="switchPage('profile')">
+        <div class="user-trigger">
           <div class="avatar-circle" id="navAvatar">AD</div>
           <span class="user-meta-name" id="navUserName">Admin Workspace</span>
         </div>
@@ -703,10 +713,10 @@
               <div class="form-group">
                 <label for="resFacility">Facility</label>
                 <select id="resFacility">
-                  <option>Conference Facility Hall Alpha</option>
-                  <option>Main Strategy War-Room</option>
-                  <option>Records Retention Vault</option>
-                  <option>Server Infrastructure Array</option>
+                  
+                  
+                  
+                  
                 </select>
               </div>
               <div class="form-group">
@@ -803,10 +813,10 @@
               <div class="form-group" style="flex:1.5;">
                 <label for="maintFacility">Facility</label>
                 <select id="maintFacility">
-                  <option>Conference Facility Hall Alpha</option>
-                  <option>Main Strategy War-Room</option>
-                  <option>Records Retention Vault</option>
-                  <option>Server Infrastructure Array</option>
+                  
+                  
+                  
+                  
                 </select>
               </div>
               <div class="form-group" style="flex:1;">
@@ -1091,7 +1101,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-primary" onclick="window.print()">Print</button>
+            <button class="btn btn-primary">Print</button>
           </div>
         </div>
       </div>
@@ -1244,11 +1254,11 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="contractNumber">Contract Number</label>
-                  <input type="text" id="contractNumber" placeholder="e.g. CT-001" required>
+                  <input type="text" id="contractNumber" placeholder="Enter contract number" required>
                 </div>
                 <div class="form-group">
                   <label for="contractName">Contract Name</label>
-                  <input type="text" id="contractName" placeholder="e.g. Service Agreement" required>
+                  <input type="text" id="contractName" placeholder="Enter contract name" required>
                 </div>
               </div>
               <div class="form-row">
@@ -1376,8 +1386,8 @@
               <p style="font-size:13px; margin-bottom:4px;">Reason: <span id="cdTerminationReason">—</span></p>
               <p style="font-size:12px; color: var(--text-muted); margin-bottom:10px;">Requested: <span id="cdTerminationDate">—</span></p>
               <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="resolveTermination('approve')">Approve Termination</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="resolveTermination('reject')">Reject Request</button>
+                <button type="button" class="btn btn-primary btn-sm">Approve Termination</button>
+                <button type="button" class="btn btn-secondary btn-sm">Reject Request</button>
               </div>
             </div>
             <div style="margin-bottom:16px;">
@@ -1542,8 +1552,8 @@
             <div class="pdf-preview-box">PDF Preview Unavailable in Prototype Mode</div>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="alert('Downloading document...')">Download</button>
-            <button class="btn btn-secondary" onclick="alert('Document metadata updated.')">Update</button>
+            <button class="btn btn-secondary">Download</button>
+            <button class="btn btn-secondary">Update</button>
             <button class="btn btn-danger" id="modalArchiveBtn">Archive</button>
           </div>
         </div>
@@ -1566,118 +1576,29 @@
             </ul>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-danger" onclick="alert('Case marked as closed.')">Close Case</button>
+            <button class="btn btn-danger">Close Case</button>
           </div>
         </div>
       </div>
 
-      <!-- 8. RECORDS & COMPLIANCE VIEW (ADMIN) -->
-      <section id="page-compliance" class="page-view">
-        <div class="page-header">
-          <h1>Records Retention &amp; Compliance</h1>
-          <p>Historical audit streams, system policy models, and logs data tracking grids.</p>
-        </div>
-        <div class="card-panel">
-          <h2>Automated Compliance Scans</h2>
-          <div class="kpi-grid" style="margin-bottom: 16px;">
-            <div class="kpi-card" style="box-shadow: none; border: 1px solid var(--border-color);">
-              <div class="kpi-title">Data Shred Cycle Bound</div>
-              <div class="kpi-value" style="font-size: 24px;">7 Years</div>
-            </div>
-            <div class="kpi-card" style="box-shadow: none; border: 1px solid var(--border-color);">
-              <div class="kpi-title">Active Audit Discrepancies</div>
-              <div class="kpi-value positive" style="font-size: 24px;" id="compliance-flags">0 Flags</div>
-            </div>
-          </div>
-          <button class="btn btn-secondary" onclick="alert('Running validation matrix trace across LocalStorage clusters.')">Execute System Integrity Scans</button>
-        </div>
-
-        <div class="card-panel">
-          <h2>Employee Compliance Checklist</h2>
-          <div class="analytics-row">
-            <div class="donut-card">
-              <div class="donut-card-body">
-                <div class="donut-chart-wrap">
-                  <svg class="donut-svg" id="donut-compliance-rate" viewBox="0 0 120 120"></svg>
-                  <div class="donut-center" id="donut-compliance-rate-center"></div>
-                </div>
-                <ul class="donut-legend" id="donut-compliance-rate-legend"></ul>
-              </div>
-            </div>
-            <div class="bar-chart-card">
-              <div class="bar-chart-card-title">Compliance Breakdown</div>
-              <div class="bar-chart-list" id="bar-compliance-rate"></div>
-            </div>
-          </div>
-          <div class="toolbar-row">
-            <div class="search-box" style="width:260px;">
-              <input type="text" id="recordsComplianceEmployeeSearch" placeholder="Search employee name...">
-            </div>
-          </div>
-          <div id="records-compliance-checklist" class="employee-checklist-list"></div>
-        </div>
-
-        <div class="card-panel">
-          <h2>Records on File</h2>
-          <div class="toolbar-row">
-            <div class="search-box" style="width:260px;">
-              <input type="text" id="complianceFilesSearch" placeholder="Search file name or source...">
-            </div>
-          </div>
-          <div class="table-container">
-            <table class="core-table">
-              <thead>
-                <tr>
-                  <th>File Name</th>
-                  <th>Source</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="tbl-compliance-files"></tbody>
-            </table>
-          </div>
-          <div class="table-pager" id="tbl-compliance-files-pager"></div>
-        </div>
-
-        <div class="card-panel">
-          <h2>Complaints Log</h2>
-          <form id="complaintForm" class="core-form form-inline" style="margin-bottom: 20px;">
-            <div class="form-group" style="flex:1;">
-              <input type="text" id="complaintName" placeholder="Complainant name..." required>
-            </div>
-            <div class="form-group" style="flex:2;">
-              <input type="text" id="complaintSubject" placeholder="Subject of complaint..." required>
-            </div>
-            <button type="submit" class="btn btn-primary">Log Complaint</button>
-          </form>
-          <div class="toolbar-row">
-            <div class="search-box" style="width:260px;">
-              <input type="text" id="complaintsSearch" placeholder="Search complainant or subject...">
-            </div>
-            <select id="complaintsStatusFilter" class="category-select">
-              <option value="">All Statuses</option>
-              <option>Open</option>
-              <option>Closed</option>
-            </select>
-          </div>
-          <div class="table-container">
-            <table class="core-table">
-              <thead>
-                <tr>
-                  <th>Complainant</th>
-                  <th>Subject</th>
-                  <th>Date Filed</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="tbl-complaints"></tbody>
-            </table>
-          </div>
-          <div class="table-pager" id="tbl-complaints-pager"></div>
-        </div>
+      <!-- 8a. FINANCE DASHBOARD (ADMIN + HR) -->
+      <section id="page-finance" class="page-view" data-role="admin hr">
       </section>
 
+      <!-- 8b. HR DASHBOARD (ADMIN + HR) -->
+      <section id="page-hrdash" class="page-view" data-role="admin hr">
+      </section>
+
+      <!-- 8c. FACILITY AI RESERVATION (ADMIN + HR) -->
+      <section id="page-ai-reservation" class="page-view" data-role="admin hr">
+      </section>
+
+      <!-- 8. RECORDS & COMPLIANCE VIEW (ADMIN) -->
+      <section id="page-compliance" class="page-view"></section>
+
+      <!-- 8d. USER MANAGEMENT (ADMIN) -->
+      <section id="page-user-management" class="page-view" data-role="admin">
+      </section>
 
       <!-- 10. REPORTS VIEW (CONSOLIDATED: VISITOR, CONTRACT, LEGAL, DOCUMENT, FACILITY) -->
       <section id="page-reports" class="page-view">
@@ -1708,11 +1629,11 @@
               <input type="date" id="visitorReportDateFrom" class="category-select" onchange="generateVisitorReport()" title="From date">
               <span style="color: var(--text-muted); font-size:12px;">to</span>
               <input type="date" id="visitorReportDateTo" class="category-select" onchange="generateVisitorReport()" title="To date">
-              <button class="btn btn-secondary btn-sm" type="button" onclick="clearVisitorReportFilters()">Clear Filters</button>
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
             </div>
             <div class="toolbar-row">
-              <button class="btn btn-primary btn-sm" onclick="exportTableAsExcel('visitorReportTable', 'visitor_report')">Export Excel</button>
-              <button class="btn btn-primary btn-sm" onclick="printTable('visitorReportTable', 'Visitor Report')">Export PDF / Print</button>
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
             </div>
             <h3 id="visitorReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
             <div class="table-container">
@@ -1754,11 +1675,11 @@
               <input type="date" id="contractReportDateFrom" class="category-select" onchange="generateContractReport()" title="From date">
               <span style="color: var(--text-muted); font-size:12px;">to</span>
               <input type="date" id="contractReportDateTo" class="category-select" onchange="generateContractReport()" title="To date">
-              <button class="btn btn-secondary btn-sm" type="button" onclick="clearContractReportFilters()">Clear Filters</button>
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
             </div>
             <div class="toolbar-row">
-              <button class="btn btn-primary btn-sm" onclick="exportTableAsExcel('contractReportTable', 'contract_report')">Export Excel</button>
-              <button class="btn btn-primary btn-sm" onclick="printTable('contractReportTable', 'Contract Report')">Export PDF / Print</button>
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
             </div>
             <h3 id="contractReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
             <div class="table-container">
@@ -1799,11 +1720,11 @@
               <input type="date" id="legalReportDateFrom" class="category-select" onchange="generateLegalReport()" title="From date">
               <span style="color: var(--text-muted); font-size:12px;">to</span>
               <input type="date" id="legalReportDateTo" class="category-select" onchange="generateLegalReport()" title="To date">
-              <button class="btn btn-secondary btn-sm" type="button" onclick="clearLegalReportFilters()">Clear Filters</button>
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
             </div>
             <div class="toolbar-row">
-              <button class="btn btn-primary btn-sm" onclick="exportTableAsExcel('legalReportTable', 'legal_report')">Export Excel</button>
-              <button class="btn btn-primary btn-sm" onclick="printTable('legalReportTable', 'Legal Report')">Export PDF / Print</button>
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
             </div>
             <h3 id="legalReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
             <div class="table-container">
@@ -1841,11 +1762,11 @@
               <input type="date" id="documentReportDateFrom" class="category-select" onchange="generateDocumentReport()" title="From date">
               <span style="color: var(--text-muted); font-size:12px;">to</span>
               <input type="date" id="documentReportDateTo" class="category-select" onchange="generateDocumentReport()" title="To date">
-              <button class="btn btn-secondary btn-sm" type="button" onclick="clearDocumentReportFilters()">Clear Filters</button>
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
             </div>
             <div class="toolbar-row">
-              <button class="btn btn-primary btn-sm" onclick="exportTableAsExcel('documentReportTable', 'document_report')">Export Excel</button>
-              <button class="btn btn-primary btn-sm" onclick="printTable('documentReportTable', 'Document Report')">Export PDF / Print</button>
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
             </div>
             <h3 id="documentReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
             <div class="table-container">
@@ -1884,11 +1805,11 @@
               <input type="date" id="facilityReportDateFrom" class="category-select" onchange="generateFacilityReport()" title="From date">
               <span style="color: var(--text-muted); font-size:12px;">to</span>
               <input type="date" id="facilityReportDateTo" class="category-select" onchange="generateFacilityReport()" title="To date">
-              <button class="btn btn-secondary btn-sm" type="button" onclick="clearFacilityReportFilters()">Clear Filters</button>
+              <button class="btn btn-secondary btn-sm" type="button">Clear Filters</button>
             </div>
             <div class="toolbar-row">
-              <button class="btn btn-primary btn-sm" onclick="exportTableAsExcel('facilityReportTable', 'facility_report')">Export Excel</button>
-              <button class="btn btn-primary btn-sm" onclick="printTable('facilityReportTable', 'Facility Report')">Export PDF / Print</button>
+              <button class="btn btn-primary btn-sm">Export Excel</button>
+              <button class="btn btn-primary btn-sm">Export PDF / Print</button>
             </div>
             <h3 id="facilityReportTitle" style="margin: 16px 0 10px; font-size: 14px;">Select a report above</h3>
             <div class="table-container">
@@ -1923,6 +1844,15 @@
             <p><strong>System Session State:</strong> Active Operational Standard Mode</p>
           </div>
         </div>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+      <section id="page-settings" class="page-view">
+        <div class="page-header">
+          <h1>Settings</h1>
+          <p>Configure system preferences and organization settings</p>
+        </div>
+        <div id="settings-container"></div>
       </section>
 
     </main>

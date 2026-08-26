@@ -1,14 +1,15 @@
 import { useMemo } from "react";
-import { useLocalStorageList } from "./useLocalStorageList.js";
-import { CONTRACTS_KEY } from "./constants.js";
+import { useEmbeddedDataList } from "./useEmbeddedDataList.js";
+import { CONTRACTS_KEY, TERMINATIONS_KEY } from "./constants.js";
 import { generateId } from "./utils.js";
 
 export function useContracts() {
-  const [contracts, setContracts] = useLocalStorageList(CONTRACTS_KEY);
+  const [contracts, setContracts] = useEmbeddedDataList(CONTRACTS_KEY);
+  const [terminations, setTerminations] = useEmbeddedDataList(TERMINATIONS_KEY);
 
   const actions = useMemo(
     () => ({
-      // Mirrors the legacy handleContractSubmit()'s "new contract" branch.
+      // Mirrors the 
       add(fields) {
         setContracts((prev) => [
           ...prev,
@@ -21,7 +22,7 @@ export function useContracts() {
           },
         ]);
       },
-      // Mirrors the legacy handleContractSubmit()'s "editing" branch: only
+      // Mirrors the 
       // the submitted fields change, everything else (attachments,
       // termination state) is left as-is.
       update(id, fields) {
@@ -39,7 +40,7 @@ export function useContracts() {
           prev.map((c) => c.id === id ? { ...c, archived: false, archivedDate: null } : c)
         );
       },
-      // Mirrors the legacy renewContract(): pushes the end date out a year
+      // Mirrors the 
       // and reactivates the contract.
       renew(id) {
         setContracts((prev) =>
@@ -51,18 +52,20 @@ export function useContracts() {
           })
         );
       },
-      // Mirrors the legacy archiveContract().
+      // Mirrors the 
       archive(id) {
         setContracts((prev) => prev.map((c) => (c.id === id ? { ...c, status: "Terminated" } : c)));
       },
-      // Mirrors the legacy cdUploadAttachmentBtn handler.
+      // Mirrors the 
       addAttachment(id, name) {
         setContracts((prev) =>
           prev.map((c) => (c.id === id ? { ...c, attachments: [...(c.attachments || []), name] } : c))
         );
       },
-      // Mirrors the legacy resolveTermination(): approving terminates the
-      // contract, rejecting just clears the pending request.
+      // Mirrors the 
+      // contract, rejecting just clears the pending request. Both also
+      // resolve the matching entry in the separate terminations log, same
+      // as the 
       resolveTermination(id, action) {
         setContracts((prev) =>
           prev.map((c) => {
@@ -73,9 +76,11 @@ export function useContracts() {
             return { ...c, terminationRequested: false, terminationReason: "" };
           })
         );
+
+        setTerminations((prev) => prev.map((t) => t.contractId === id && t.status === "Pending Approval" ? { ...t, status: action === "approve" ? "Approved" : "Rejected" } : t));
       },
     }),
-    [setContracts]
+    [setContracts, setTerminations]
   );
 
   return [contracts, actions];

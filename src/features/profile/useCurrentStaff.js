@@ -1,29 +1,27 @@
-import { useCallback, useEffect, useState } from "react";
-import { STAFF_KEY, MAINTENANCE_STAFF_ROSTER } from "./constants.js";
+import { useEffect, useState } from "react";
+import { MAINTENANCE_STAFF_ROSTER } from "./constants.js";
 
 function readStaff() {
-  const saved = typeof window !== "undefined" && localStorage.getItem(STAFF_KEY);
-  return saved && MAINTENANCE_STAFF_ROSTER.includes(saved) ? saved : MAINTENANCE_STAFF_ROSTER[0];
+  const value = typeof window !== "undefined" ? window.__FA_RUNTIME_DATA__?.fa_staff_name : "";
+  return MAINTENANCE_STAFF_ROSTER.includes(value) ? value : MAINTENANCE_STAFF_ROSTER[0];
 }
 
-// See facility-reservation/useCurrentStaff.js — same hook, duplicated here
-// per this codebase's convention of each feature folder owning its own
-// small hooks/constants instead of importing across feature boundaries.
 export function useCurrentStaff() {
   const [staffName, setStaffNameState] = useState(readStaff);
-
   useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === STAFF_KEY) setStaffNameState(readStaff());
+    const events = window.__FA_RUNTIME_EVENTS__;
+    if (!events) return undefined;
+    const onChange = (event) => {
+      if (event.detail?.key === "fa_staff_name") setStaffNameState(readStaff());
     };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    events.addEventListener("change", onChange);
+    return () => events.removeEventListener("change", onChange);
   }, []);
-
-  const setStaffName = useCallback((name) => {
-    localStorage.setItem(STAFF_KEY, name);
+  const setStaffName = (name) => {
+    if (!MAINTENANCE_STAFF_ROSTER.includes(name)) return;
+    window.__FA_RUNTIME_DATA__.fa_staff_name = name;
+    window.__FA_RUNTIME_EVENTS__?.dispatchEvent(new CustomEvent("change", { detail: { key: "fa_staff_name" } }));
     setStaffNameState(name);
-  }, []);
-
+  };
   return [staffName, setStaffName];
 }
