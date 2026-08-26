@@ -1,0 +1,308 @@
+/* ============================================================
+   FINANCE DASHBOARD — CSS Styling
+   Uses existing design system CSS variables
+   ============================================================ */
+
+.finance-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--surface);
+  min-height: 100vh;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.finance-header {
+  margin-bottom: 8px;
+}
+
+.finance-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 8px 0;
+  letter-spacing: -0.3px;
+}
+
+.finance-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ── Stat Cards Grid ────────────────────────────────────── */
+.stat-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-card:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-icon-teal {
+  background: rgba(45, 212, 191, 0.15);
+}
+
+.stat-icon-green {
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.stat-icon-orange {
+  background: rgba(249, 115, 22, 0.15);
+}
+
+.stat-icon-blue {
+  background: rgba(99, 102, 241, 0.15);
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+  min-height: 30px;
+}
+
+.stat-change {
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 18px;
+}
+
+.stat-target {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+  min-height: 16px;
+}
+
+/* ── Charts Grid ────────────────────────────────────────── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.chart-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 4px 0;
+}
+
+.chart-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 400;
+}
+
+.chart-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px dashed var(--border-color);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ── Invoice Ledger Table ───────────────────────────────── */
+.invoice-ledger-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+}
+
+.invoice-ledger-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.invoice-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 4px 0;
+}
+
+.invoice-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 400;
+}
+
+.invoice-record-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  min-width: 80px;
+  text-align: right;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.invoice-table thead {
+  background: #fafafa;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.invoice-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.invoice-table tbody tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.15s ease;
+}
+
+.invoice-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.invoice-table td {
+  padding: 14px 16px;
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+.invoice-table td:first-child {
+  font-weight: 500;
+  color: var(--primary);
+}
+
+/* ── Responsive Design ──────────────────────────────────── */
+@media (max-width: 1440px) {
+  .stat-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .finance-dashboard {
+    padding: 16px 12px;
+    gap: 12px;
+  }
+
+  .stat-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stat-card,
+  .chart-card,
+  .invoice-ledger-card {
+    padding: 12px;
+  }
+
+  .finance-title {
+    font-size: 22px;
+  }
+
+  .chart-container {
+    min-height: 200px;
+  }
+}
+
+/* ── Empty State Placeholders ───────────────────────────── */
+.stat-value:empty::before,
+.stat-change:empty::before,
+.stat-target:empty::before {
+  content: "";
+  display: inline-block;
+  height: 1em;
+  background: var(--border-color);
+  border-radius: 4px;
+  min-width: 100px;
+}
+
+.invoice-record-count:empty::before {
+  content: "";
+  display: inline-block;
+  height: 1em;
+  background: var(--border-color);
+  border-radius: 4px;
+  min-width: 60px;
+}

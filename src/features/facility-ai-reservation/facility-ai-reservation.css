@@ -1,0 +1,486 @@
+/* ============================================================
+   FACILITY AI RESERVATION — Chat Interface
+   Uses existing design system CSS variables
+   Supports dark mode automatically
+   ============================================================ */
+
+.facility-ai-reservation {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--surface);
+  color: var(--text-main);
+  font-family: var(--font-core);
+}
+
+/* ── Top Bar with Badge ─────────────────────────────────── */
+.facility-ai-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+}
+
+.top-bar-content {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.demo-label {
+  background: var(--secondary);
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.ui-preview-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-core);
+}
+
+.ui-preview-btn:hover {
+  background: var(--primary-10);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.preview-icon {
+  font-size: 14px;
+}
+
+/* ── Icon Header Section ────────────────────────────────── */
+.facility-ai-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px 20px 24px;
+  background: var(--surface);
+}
+
+.header-icon {
+  font-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 70px;
+  background: var(--primary-10);
+  border-radius: 50%;
+}
+
+/* ── Title Section ──────────────────────────────────────── */
+.facility-ai-title-section {
+  text-align: center;
+  padding: 80px 24px 32px 24px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.facility-ai-main-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  color: var(--text-main);
+  letter-spacing: -0.3px;
+}
+
+.facility-ai-description {
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ── Messages Container ─────────────────────────────────── */
+.messages-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+}
+
+/* Chat Messages */
+.message {
+  display: flex;
+  margin-bottom: 8px;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-message {
+  justify-content: flex-end;
+}
+
+.user-message .message-content {
+  background: var(--primary);
+  color: white;
+  border-radius: 12px;
+  padding: 12px 16px;
+  max-width: 70%;
+  word-wrap: break-word;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ai-message {
+  justify-content: flex-start;
+}
+
+.ai-message .message-content {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px 16px;
+  max-width: 70%;
+  word-wrap: break-word;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── Suggested Questions ────────────────────────────────– */
+.suggested-questions-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 24px 24px 24px;
+  background: var(--surface);
+}
+
+.suggested-question-box {
+  background: var(--secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-core);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.suggested-question-box:hover {
+  background: var(--primary-10);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateX(2px);
+  box-shadow: 0 2px 8px rgba(0, 125, 204, 0.1);
+}
+
+.suggested-question-box:active {
+  transform: translateX(0);
+}
+
+/* ── Message Input Area ────────────────────────────────── */
+.message-input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 24px 24px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--border-color);
+}
+
+.input-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.message-input {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-family: var(--font-core);
+  color: var(--text-main);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.message-input::placeholder {
+  color: var(--text-muted);
+}
+
+.message-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-10);
+}
+
+.send-button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-core);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 48px;
+}
+
+.send-icon {
+  display: inline-block;
+  font-weight: bold;
+}
+
+.send-button:hover:not(:disabled) {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 125, 204, 0.3);
+}
+
+.send-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input-helper-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}
+
+/* ── Responsive Design ──────────────────────────────────── */
+@media (max-width: 768px) {
+  .facility-ai-reservation {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .facility-ai-top-bar {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 16px;
+  }
+
+  .facility-ai-header {
+    padding: 30px 16px 16px 16px;
+  }
+
+  .header-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 40px;
+  }
+
+  .facility-ai-title-section {
+    padding: 60px 16px 24px 16px;
+  }
+
+  .facility-ai-main-title {
+    font-size: 20px;
+  }
+
+  .facility-ai-description {
+    font-size: 13px;
+  }
+
+  .messages-container {
+    padding: 12px 16px;
+  }
+
+  .user-message .message-content,
+  .ai-message .message-content {
+    max-width: 85%;
+  }
+
+  .suggested-questions-container {
+    padding: 0 16px 16px 16px;
+    gap: 8px;
+  }
+
+  .suggested-question-box {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .message-input-area {
+    padding: 12px 16px 16px 16px;
+  }
+
+  .input-wrapper {
+    gap: 6px;
+  }
+
+  .send-button {
+    min-width: 44px;
+    height: 44px;
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .facility-ai-top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ui-preview-btn {
+    display: none;
+  }
+
+  .facility-ai-header {
+    padding: 24px 16px 12px 16px;
+  }
+
+  .header-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 32px;
+  }
+
+  .facility-ai-main-title {
+    font-size: 18px;
+  }
+
+  .facility-ai-description {
+    font-size: 12px;
+  }
+
+  .user-message .message-content,
+  .ai-message .message-content {
+    max-width: 90%;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .message-input {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .send-button {
+    min-width: 40px;
+    height: 40px;
+    padding: 8px 10px;
+  }
+
+  .input-helper-text {
+    font-size: 11px;
+  }
+}
+
+/* ── Scrollbar Styling ──────────────────────────────────── */
+.messages-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.messages-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages-container::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 4px;
+}
+
+.messages-container::-webkit-scrollbar-thumb:hover {
+  background: var(--text-light);
+}
+
+/* Dark mode - automatically handled by CSS variables */
+[data-theme="dark"] .facility-ai-reservation,
+body.dark-mode .facility-ai-reservation {
+  background: var(--surface);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .facility-ai-top-bar,
+body.dark-mode .facility-ai-top-bar {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .facility-ai-header,
+body.dark-mode .facility-ai-header {
+  background: var(--surface);
+}
+
+[data-theme="dark"] .suggested-question-box,
+body.dark-mode .suggested-question-box {
+  background: var(--secondary);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .suggested-question-box:hover,
+body.dark-mode .suggested-question-box:hover {
+  background: var(--primary-10);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+[data-theme="dark"] .message-input,
+body.dark-mode .message-input {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .message-input:focus,
+body.dark-mode .message-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-10);
+}
+
+[data-theme="dark"] .send-button,
+body.dark-mode .send-button {
+  background: var(--primary);
+}
+
+[data-theme="dark"] .send-button:hover:not(:disabled),
+body.dark-mode .send-button:hover:not(:disabled) {
+  background: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(51, 161, 230, 0.3);
+}

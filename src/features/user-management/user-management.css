@@ -1,0 +1,605 @@
+/* ============================================================
+   USER MANAGEMENT — Admin, HR, Maintenance Staff & Activity Logs
+   Uses existing design system CSS variables
+   Supports dark mode automatically
+   ============================================================ */
+
+.user-management {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  background: var(--surface);
+  min-height: 100vh;
+  font-family: var(--font-core);
+  color: var(--text-main);
+}
+
+/* ── Header Section ─────────────────────────────────────── */
+.user-management-header {
+  background: var(--surface);
+  padding: 28px 24px 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.user-management-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 12px 0;
+  letter-spacing: -0.5px;
+}
+
+.user-management-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ── Tab Navigation ────────────────────────────────────── */
+.user-management-tabs {
+  display: flex;
+  gap: 0;
+  background: var(--surface);
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+}
+
+.tab-button {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 16px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  font-family: var(--font-core);
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.tab-button:hover {
+  color: var(--text-main);
+}
+
+.tab-button.active {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.tab-button.active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 2px 2px 0 0;
+}
+
+.tab-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 0;
+}
+
+/* ── Tab Content ────────────────────────────────────────── */
+.tab-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Section Label ──────────────────────────────────────── */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.label-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* ── Content Section ────────────────────────────────────── */
+.content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.section-description {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── Assign Role Section ────────────────────────────────── */
+.assign-role-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.assign-role-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 4px 0;
+}
+
+.assign-role-note {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 12px 0;
+  line-height: 1.5;
+}
+
+.assign-role-form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.assign-select {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 12px 16px;
+  border-radius: var(--radius-core);
+  font-size: 14px;
+  font-family: var(--font-core);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.assign-select:hover {
+  border-color: var(--primary-15);
+}
+
+.assign-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-10);
+}
+
+.assign-select option {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.assign-button {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 12px 28px;
+  border-radius: var(--radius-core);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-core);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.assign-button:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 125, 204, 0.2);
+}
+
+.assign-button:active {
+  transform: translateY(0);
+}
+
+/* Dark mode support for assign button */
+[data-theme="dark"] .assign-button,
+body.dark-mode .assign-button {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .assign-button:hover,
+body.dark-mode .assign-button:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(51, 161, 230, 0.3);
+}
+
+/* ── Current Admins Section ────────────────────────────── */
+.current-admins-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.current-admins-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.admin-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.admin-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-card:hover {
+  border-color: var(--primary-15);
+  box-shadow: 0 4px 12px rgba(0, 125, 204, 0.1);
+}
+
+.admin-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.admin-info {
+  flex: 1;
+}
+
+.admin-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.admin-email {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 0 0;
+}
+
+.admin-role-badge {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.admin-action-link {
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-core);
+}
+
+.admin-action-link.remove {
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+}
+
+.admin-action-link.remove:hover {
+  color: var(--destructive);
+}
+
+.admin-action-link.open-details {
+  color: var(--primary);
+  transition: color 0.2s ease;
+}
+
+.admin-action-link.open-details:hover {
+  color: var(--primary-dark);
+}
+
+/* ── Activity Logs Section ──────────────────────────────── */
+.activity-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 12px 16px;
+  border-radius: var(--radius-core);
+  font-size: 14px;
+  font-family: var(--font-core);
+  transition: border-color 0.2s ease;
+}
+
+.filter-input::placeholder {
+  color: var(--text-light);
+}
+
+.filter-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-10);
+}
+
+.filter-select {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 12px 16px;
+  border-radius: var(--radius-core);
+  font-size: 14px;
+  font-family: var(--font-core);
+  cursor: pointer;
+  min-width: 160px;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-10);
+}
+
+/* ── Activity Logs Table ────────────────────────────────── */
+.activity-logs-table-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.activity-logs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.activity-logs-table thead {
+  background: var(--secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.activity-logs-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-main);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.activity-logs-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.activity-logs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.activity-logs-table tbody tr:hover {
+  background: var(--secondary);
+}
+
+.activity-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.activity-status.success {
+  background: var(--success-10);
+  color: var(--success);
+}
+
+.activity-status.failed {
+  background: var(--danger-10);
+  color: var(--destructive);
+}
+
+.activity-status.pending {
+  background: var(--warning-10);
+  color: var(--warning);
+}
+
+/* ── Responsive Design ──────────────────────────────────── */
+@media (max-width: 768px) {
+  .user-management-header {
+    padding: 20px 16px;
+  }
+
+  .user-management-title {
+    font-size: 24px;
+  }
+
+  .user-management-tabs {
+    padding: 0 16px;
+  }
+
+  .tab-button {
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+
+  .tab-content {
+    padding: 16px;
+  }
+
+  .admin-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+
+  .assign-role-form {
+    flex-direction: column;
+  }
+
+  .assign-select,
+  .assign-button {
+    width: 100%;
+  }
+
+  .activity-filters {
+    flex-direction: column;
+  }
+
+  .filter-select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-management-title {
+    font-size: 20px;
+  }
+
+  .user-management-subtitle {
+    font-size: 13px;
+  }
+
+  .tab-button {
+    padding: 12px 12px;
+    font-size: 12px;
+  }
+
+  .section-title {
+    font-size: 18px;
+  }
+
+  .admin-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .activity-logs-table {
+    font-size: 12px;
+  }
+
+  .activity-logs-table th,
+  .activity-logs-table td {
+    padding: 10px 12px;
+  }
+}
+
+/* ── Scrollbar Styling ──────────────────────────────────── */
+.tab-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tab-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tab-content::-webkit-scrollbar-thumb {
+  background: var(--text-light);
+  border-radius: 4px;
+}
+
+.tab-content::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Dark mode - automatically handled by CSS variables */
+[data-theme="dark"] .user-management,
+body.dark-mode .user-management {
+  background: var(--surface);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .assign-select,
+body.dark-mode .assign-select {
+  background: var(--surface);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .filter-input,
+body.dark-mode .filter-input {
+  background: var(--surface);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .filter-select,
+body.dark-mode .filter-select {
+  background: var(--surface);
+  color: var(--text-main);
+}
